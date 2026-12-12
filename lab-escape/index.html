@@ -3,15 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>학부연구생 방탈출: 금요일 밤 11시의 연구실</title>
+  <title>학부연구생 방탈출: 금요일 밤 11시의 비밀</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700;800&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet" />
   <style>
     body {
       font-family: 'Noto Sans KR', sans-serif;
-      background-color: #090d16;
+      background-color: #070b14;
       color: #e2e8f0;
       overflow-x: hidden;
       user-select: none;
@@ -27,9 +27,19 @@
     .animate-shake {
       animation: shake 0.35s ease-in-out;
     }
-    @keyframes pulseGlow {
-      0%, 100% { filter: drop-shadow(0 0 6px rgba(34, 211, 238, 0.45)); }
-      50% { filter: drop-shadow(0 0 14px rgba(34, 211, 238, 0.85)); }
+    @keyframes spinCentrifuge {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(1080deg); }
+    }
+    .animate-centrifuge {
+      animation: spinCentrifuge 1.8s cubic-bezier(0.25, 0.1, 0.25, 1) forwards;
+    }
+    @keyframes emergencyPulse {
+      0%, 100% { box-shadow: inset 0 0 40px rgba(225, 29, 72, 0.18); border-color: rgba(244, 63, 94, 0.45); }
+      50% { box-shadow: inset 0 0 90px rgba(225, 29, 72, 0.42); border-color: rgba(244, 63, 94, 0.9); }
+    }
+    .phase2-alert-frame {
+      animation: emergencyPulse 1.6s infinite ease-in-out;
     }
     .hotspot {
       cursor: pointer;
@@ -38,55 +48,71 @@
     .hotspot:hover {
       filter: drop-shadow(0 0 12px rgba(56, 189, 248, 0.85));
     }
+    .phase2-mode .hotspot:hover {
+      filter: drop-shadow(0 0 14px rgba(244, 63, 94, 0.9));
+    }
     .kakao-scroll::-webkit-scrollbar {
       width: 6px;
     }
     .kakao-scroll::-webkit-scrollbar-thumb {
-      background: rgba(0, 0, 0, 0.2);
+      background: rgba(0, 0, 0, 0.22);
       border-radius: 9999px;
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col bg-slate-950 text-slate-100">
+<body class="min-h-screen flex flex-col bg-slate-950 text-slate-100 transition-colors duration-700">
 
   <!-- ==================== 1. 인트로 화면 ==================== -->
   <div id="intro-screen" class="fixed inset-0 z-50 flex items-center justify-center bg-gradient-to-br from-slate-950 via-slate-900 to-cyan-950 p-4 overflow-y-auto">
-    <div class="max-w-2xl w-full bg-slate-900/90 border border-cyan-500/30 rounded-3xl p-6 sm:p-10 shadow-2xl backdrop-blur-md my-auto">
+    <div class="max-w-2xl w-full bg-slate-900/95 border border-cyan-500/30 rounded-3xl p-6 sm:p-10 shadow-2xl backdrop-blur-md my-auto">
       <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-400/30 text-cyan-300 text-xs font-semibold mb-4">
         <span class="w-2 h-2 rounded-full bg-cyan-400 animate-ping"></span>
-        BIO-MOLECULAR LAB ESCAPE v1.0
+        BIO-LAB THRILLER ESCAPE · VER 2.0
       </div>
       <h1 class="text-2xl sm:text-4xl font-black tracking-tight text-white mb-2">
         학부연구생 방탈출
       </h1>
       <p class="text-cyan-400 font-bold text-base sm:text-lg mb-6">
-        : 금요일 밤 11시의 생화학 연구실
+        : 금요일 밤 11시의 비밀
       </p>
 
-      <div class="bg-slate-950/70 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3 text-sm sm:text-base text-slate-300 leading-relaxed mb-6">
-        <p>🕒 <strong class="text-white">금요일 밤 11:00.</strong> 길고 긴 단백질 정제 실험을 마치고 가방을 챙겨 문 앞에 섰다.</p>
-        <p>💳 그런데... <span class="text-amber-300 font-semibold">학생증(출입카드)</span>을 랩실 안쪽 보안 보관함에 두고 나와버렸다! 자동문은 굳게 잠겼고, 마스터 비밀번호와 비상 출입카드가 없으면 안에서 열리지 않는다.</p>
-        <p>📵 선배들은 불금이라 연락 두절, 다음 출근자는 <span class="text-rose-400 font-semibold">월요일 아침 랩미팅</span> 때나 온다. 연구실 4면의 단서를 조합해 탈출하자!</p>
+      <div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3 text-sm sm:text-base text-slate-300 leading-relaxed mb-6">
+        <p>🕒 <strong class="text-white">금요일 밤 11:00.</strong> 밤샘 정제 실험을 마치고 퇴근하려던 순간, <span class="text-amber-300 font-semibold">학생증(출입카드)</span>을 랩실 내부 보안함에 두고 온 걸 깨달았다.</p>
+        <p>🔒 자동문은 밖에서 잠겼고, 박사과정 <strong class="text-cyan-300">하선배</strong>는 회식 중이라며 카톡으로만 답장한다. 그런데... 랩실 구석구석을 뒤질수록 <span class="text-rose-400 font-semibold">단순한 문 잠김 사고가 아니라는 이상한 기운</span>이 감돈다.</p>
+        <p>📂 다음 주 투고 예정인 SCI 논문 데이터, 사라진 고가 시약, 그리고 원격 서버 접속 기록까지—과연 당신은 무사히 진실을 들고 탈출할 수 있을까?</p>
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-7 text-xs text-slate-300">
         <div class="bg-slate-800/60 border border-slate-700/70 rounded-xl p-3">
-          <div class="text-cyan-400 font-bold mb-1">🧭 4면 탐색</div>
-          좌우 버튼으로 실험실 4개 벽면을 둘러보고 의심스러운 장비를 클릭하세요.
+          <div class="text-cyan-400 font-bold mb-1">🔦 UV & 원심분리기</div>
+          UV 손전등으로 숨겨진 형광 메모를 비추고, 원심분리기로 증거를 분리하세요.
         </div>
         <div class="bg-slate-800/60 border border-slate-700/70 rounded-xl p-3">
-          <div class="text-emerald-400 font-bold mb-1">🧪 5가지 랩 퍼즐</div>
-          실험노트, 피펫 시약 조합, -80℃ 냉동고, 그래프, 화이트보드 단서를 푸세요.
+          <div class="text-rose-400 font-bold mb-1">⚠️ 연구실 비리 & 카운트다운</div>
+          데이터 조작 파일을 여는 순간, 서버 초기화 카운트다운과 붉은 경보가 발동합니다.
         </div>
         <div class="bg-slate-800/60 border border-slate-700/70 rounded-xl p-3">
-          <div class="text-amber-300 font-bold mb-1">💬 하선배 카톡 & 멀티엔딩</div>
-          막히면 랩실 지박령 하선배에게 톡을 보내세요. 선택에 따라 3가지 엔딩이 열립니다.
+          <div class="text-amber-300 font-bold mb-1">💬 하선배의 태세 전환</div>
+          비리 단서를 찾을수록 차가워지는 하선배의 카톡과 4가지 엔딩을 경험하세요.
         </div>
       </div>
 
       <button onclick="startGame()" class="w-full py-4 rounded-2xl bg-gradient-to-r from-cyan-500 to-emerald-500 hover:from-cyan-400 hover:to-emerald-400 text-slate-950 font-black text-lg shadow-lg shadow-cyan-500/25 transition transform active:scale-[0.99]">
-        실험실 둘러보기 (게임 시작)
+        실험실 조사 시작하기 (사운드 ON)
       </button>
+    </div>
+  </div>
+
+  <!-- ==================== Phase 2 비상 경보 상단 배너 ==================== -->
+  <div id="phase2-banner" class="hidden sticky top-0 z-30 bg-rose-950/95 border-b border-rose-500 text-rose-100 px-4 py-2 text-center shadow-lg shadow-rose-950/60">
+    <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-center gap-2 sm:gap-4 text-xs sm:text-sm font-bold">
+      <span class="inline-flex items-center gap-1.5 text-rose-300 animate-pulse">
+        🚨 [EMERGENCY] 원격 서버 원본 데이터 영구 초기화 진행 중
+      </span>
+      <span id="phase2-countdown" class="font-mono-lab px-2.5 py-0.5 rounded bg-rose-600 text-white text-sm sm:text-base font-extrabold">
+        05:00
+      </span>
+      <span class="text-rose-200/90 hidden md:inline">증거를 확보해 탈출하거나, PC에서 서버 초기화를 승인하세요!</span>
     </div>
   </div>
 
@@ -94,35 +120,39 @@
   <div id="game-screen" class="hidden flex-col min-h-screen max-w-6xl w-full mx-auto px-3 sm:px-6 py-3 sm:py-4 gap-3">
     
     <!-- 상단 상태 바 -->
-    <header class="flex flex-wrap items-center justify-between gap-2 bg-slate-900/90 border border-slate-800 rounded-2xl px-4 py-3 shadow-lg">
-      <div class="flex items-center gap-3">
+    <header id="top-header" class="flex flex-wrap items-center justify-between gap-2 bg-slate-900/90 border border-slate-800 rounded-2xl px-4 py-3 shadow-lg transition-colors">
+      <div class="flex items-center gap-2 sm:gap-3">
         <div class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-1.5 flex items-center gap-2">
-          <span class="text-rose-400 text-xs font-bold">경과시간</span>
-          <span id="timer-display" class="font-mono-lab text-base sm:text-lg font-bold text-cyan-300">00:00</span>
+          <span class="text-slate-400 text-xs font-bold">경과</span>
+          <span id="timer-display" class="font-mono-lab text-sm sm:text-base font-bold text-cyan-300">00:00</span>
         </div>
-        <div class="hidden sm:flex items-center gap-2 bg-slate-950 border border-slate-800 rounded-xl px-3 py-1.5 text-xs text-slate-300">
-          <span>진행도:</span>
-          <span id="progress-display" class="font-mono-lab font-bold text-emerald-400">0 / 5 퍼즐</span>
+        <div class="bg-slate-950 border border-slate-800 rounded-xl px-2.5 sm:px-3 py-1.5 text-xs text-slate-300 flex items-center gap-1.5">
+          <span>비리 증거:</span>
+          <span id="evidence-display" class="font-mono-lab font-bold text-rose-400">0 / 2</span>
         </div>
+        <button onclick="toggleMute()" id="mute-btn" title="효과음 켜기/끄기" class="p-2 rounded-xl bg-slate-950 border border-slate-700 hover:border-cyan-400 text-slate-300 text-xs font-bold transition">
+          🔊
+        </button>
       </div>
 
       <div class="text-center order-3 sm:order-2 w-full sm:w-auto">
-        <span id="wall-title" class="inline-block px-4 py-1 rounded-full bg-cyan-500/15 border border-cyan-500/30 text-cyan-300 font-bold text-sm sm:text-base">
-          북쪽 벽 (1/4) : 메인 실험대
+        <span id="wall-title" class="inline-block px-4 py-1 rounded-full bg-cyan-500/15 border border-cyan-500/30 text-cyan-300 font-bold text-xs sm:text-sm">
+          북쪽 벽 (1/4) : 중앙 실험대 & 원심분리기
         </span>
       </div>
 
       <div class="flex items-center gap-2 order-2 sm:order-3">
-        <button onclick="openKakaoModal()" class="relative flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#FEE500] hover:bg-[#fdd800] text-[#191919] font-bold text-xs sm:text-sm shadow transition active:scale-95">
+        <button onclick="openKakaoModal()" id="kakao-btn" class="relative flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#FEE500] hover:bg-[#fdd800] text-[#191919] font-bold text-xs sm:text-sm shadow transition active:scale-95">
           <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12 3C6.48 3 2 6.48 2 10.76c0 2.77 1.84 5.2 4.62 6.57-.2.74-.73 2.68-.84 3.1-.13.52.19.51.4.37.17-.11 2.66-1.8 3.74-2.53.68.1 1.38.15 2.08.15 5.52 0 10-3.48 10-7.66S17.52 3 12 3z"/></svg>
           <span>하선배 카톡</span>
           <span id="hint-badge" class="px-1.5 py-0.5 text-[10px] rounded-full bg-slate-900 text-yellow-300 font-mono-lab">힌트 0</span>
+          <span id="kakao-unread" class="hidden absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-rose-600 text-white text-[10px] font-black flex items-center justify-center animate-bounce shadow">!</span>
         </button>
       </div>
     </header>
 
     <!-- 중앙 4면 뷰포트 -->
-    <main class="relative flex-1 flex items-center justify-center bg-slate-900 border border-slate-800 rounded-3xl overflow-hidden shadow-2xl min-h-[380px] sm:min-h-[470px]">
+    <main id="viewport-frame" class="relative flex-1 flex items-center justify-center bg-slate-900 border border-slate-800 rounded-3xl overflow-hidden shadow-2xl min-h-[380px] sm:min-h-[470px] transition-all">
       
       <!-- 좌우 회전 버튼 -->
       <button onclick="changeWall(-1)" aria-label="왼쪽 벽으로 회전" class="absolute left-2 sm:left-4 z-20 p-3 sm:p-4 rounded-2xl bg-slate-950/80 hover:bg-cyan-500/20 border border-slate-700 hover:border-cyan-400 text-white shadow-lg transition active:scale-90">
@@ -133,13 +163,11 @@
       </button>
 
       <!-- 벽면 SVG 컨테이너 -->
-      <div id="wall-viewport" class="w-full h-full flex items-center justify-center p-2 sm:p-6">
-        <!-- JS에서 현재 벽면 SVG를 렌더링 -->
-      </div>
+      <div id="wall-viewport" class="w-full h-full flex items-center justify-center p-2 sm:p-6"></div>
 
       <!-- 하단 나침반 인디케이터 & 안내 토스트 -->
       <div class="absolute bottom-3 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center gap-2 w-full px-4 pointer-events-none">
-        <div id="status-toast" class="px-4 py-1.5 rounded-full bg-slate-950/90 border border-cyan-500/40 text-cyan-200 text-xs sm:text-sm font-medium shadow-lg text-center">
+        <div id="status-toast" class="px-4 py-1.5 rounded-full bg-slate-950/90 border border-cyan-500/40 text-cyan-200 text-xs sm:text-sm font-medium shadow-lg text-center max-w-xl">
           물건을 클릭해 조사하세요. (키보드 ← / → 방향키로도 회전 가능)
         </div>
         <div class="flex gap-2 pointer-events-auto">
@@ -151,57 +179,52 @@
       </div>
     </main>
 
-    <!-- 하단 인벤토리 바 -->
+    <!-- 하단 인벤토리 바 (7칸으로 확장) -->
     <section class="bg-slate-900/95 border border-slate-800 rounded-2xl p-3 sm:p-4 shadow-lg">
       <div class="flex items-center justify-between mb-2">
-        <span class="text-xs font-bold uppercase tracking-wider text-slate-400">🎒 연구실 가방 (클릭하여 아이템 상세 보기)</span>
-        <span id="inventory-count" class="text-xs text-slate-400 font-mono-lab">0 / 5 보유</span>
+        <span class="text-xs font-bold uppercase tracking-wider text-slate-400">🎒 연구실 가방 (클릭하여 아이템 상세 확인)</span>
+        <span id="inventory-count" class="text-xs text-slate-400 font-mono-lab">0 / 7 보유</span>
       </div>
-      <div id="inventory-slots" class="grid grid-cols-5 gap-2 sm:gap-3">
-        <!-- JS에서 5개 슬롯 렌더링 -->
-      </div>
+      <div id="inventory-slots" class="grid grid-cols-4 sm:grid-cols-7 gap-2"></div>
     </section>
   </div>
 
   <!-- ==================== 3. 퍼즐 & 조사 모달 ==================== -->
-  <div id="modal-overlay" class="hidden fixed inset-0 z-40 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+  <div id="modal-overlay" class="hidden fixed inset-0 z-40 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
     <div id="modal-box" class="bg-slate-900 border border-slate-700 rounded-3xl max-w-xl w-full p-5 sm:p-7 shadow-2xl relative my-auto">
       <button onclick="closeModal()" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center font-bold">✕</button>
       <div id="modal-content"></div>
     </div>
   </div>
 
-  <!-- ==================== 4. 하선배 카톡 힌트 모달 ==================== -->
+  <!-- ==================== 4. 하선배 카톡 모달 ==================== -->
   <div id="kakao-modal" class="hidden fixed inset-0 z-40 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="w-full max-w-md bg-[#BACEE0] rounded-3xl overflow-hidden shadow-2xl border border-slate-700 flex flex-col h-[540px] max-h-[85vh]">
-      <!-- 카톡 상단 바 -->
-      <div class="bg-[#A9BDCE] px-4 py-3 flex items-center justify-between border-b border-black/10 text-slate-900">
+    <div class="w-full max-w-md bg-[#BACEE0] rounded-3xl overflow-hidden shadow-2xl border border-slate-700 flex flex-col h-[560px] max-h-[86vh]">
+      <div id="kakao-header" class="bg-[#A9BDCE] px-4 py-3 flex items-center justify-between border-b border-black/10 text-slate-900 transition-colors">
         <div class="flex items-center gap-2.5">
           <div class="w-9 h-9 rounded-2xl bg-slate-800 text-amber-300 flex items-center justify-center font-black text-sm shadow">하</div>
           <div>
             <div class="font-bold text-sm leading-tight">하선배 (박사과정 6년차)</div>
-            <div class="text-[11px] text-slate-700">상태메시지: 논문 리비전 중... 건들지 마시오</div>
+            <div id="kakao-status-msg" class="text-[11px] text-slate-700">상태메시지: 논문 리비전 중... 건들지 마시오</div>
           </div>
         </div>
         <button onclick="closeKakaoModal()" class="w-8 h-8 rounded-full hover:bg-black/10 flex items-center justify-center font-bold text-slate-800">✕</button>
       </div>
 
-      <!-- 대화 내용 -->
       <div id="kakao-messages" class="flex-1 p-4 overflow-y-auto space-y-3 kakao-scroll text-sm text-slate-900">
         <div class="text-center">
           <span class="inline-block px-3 py-1 rounded-full bg-black/15 text-white text-[11px]">금요일 오후 11:05</span>
         </div>
         <div class="flex items-start gap-2">
           <div class="w-8 h-8 rounded-xl bg-slate-800 text-amber-300 flex items-center justify-center font-bold text-xs shrink-0">하</div>
-          <div class="bg-white rounded-2xl rounded-tl-none px-3.5 py-2.5 shadow-sm max-w-[80%]">
+          <div class="bg-white rounded-2xl rounded-tl-none px-3.5 py-2.5 shadow-sm max-w-[82%]">
             어 학부생~ 나 지금 회식 2차라 전화는 어렵고, 랩실에 뭐 두고 왔어? 막히는 거 있으면 톡 남겨놔. (힌트 카운트 올라감ㅎ)
           </div>
         </div>
       </div>
 
-      <!-- 힌트 요청 버튼 영역 -->
-      <div class="bg-white p-3 border-t border-slate-200 space-y-2">
-        <button onclick="requestHint()" class="w-full py-2.5 rounded-xl bg-[#FEE500] hover:bg-[#f5dc00] text-slate-900 font-bold text-sm shadow-sm transition active:scale-[0.99]">
+      <div id="kakao-footer" class="bg-white p-3 border-t border-slate-200 space-y-2">
+        <button id="kakao-hint-btn" onclick="requestHint()" class="w-full py-2.5 rounded-xl bg-[#FEE500] hover:bg-[#f5dc00] text-slate-900 font-bold text-sm shadow-sm transition active:scale-[0.99]">
           💬 "선배님 지금 막혔어요! 힌트 좀 주세요ㅠㅠ"
         </button>
       </div>
@@ -210,12 +233,65 @@
 
   <!-- ==================== 5. 엔딩 & 성적표 화면 ==================== -->
   <div id="ending-screen" class="hidden fixed inset-0 z-50 bg-slate-950/95 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
-    <div id="ending-card" class="max-w-xl w-full bg-slate-900 border border-cyan-500/40 rounded-3xl p-6 sm:p-8 shadow-2xl text-center my-auto">
-      <!-- JS에서 엔딩 내용 렌더링 -->
-    </div>
+    <div id="ending-card" class="max-w-xl w-full bg-slate-900 border border-cyan-500/40 rounded-3xl p-6 sm:p-8 shadow-2xl text-center my-auto"></div>
   </div>
 
   <script>
+    // ==================== Web Audio API 효과음 엔진 ====================
+    const SoundFX = {
+      ctx: null,
+      muted: false,
+      init() {
+        if (!this.ctx) {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          if (AudioContext) this.ctx = new AudioContext();
+        }
+        if (this.ctx && this.ctx.state === "suspended") {
+          this.ctx.resume();
+        }
+      },
+      playTone(freq, type = "sine", duration = 0.12, gainVal = 0.08, delay = 0) {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, this.ctx.currentTime + delay);
+        gain.gain.setValueAtTime(gainVal, this.ctx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(0.0001, this.ctx.currentTime + delay + duration);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(this.ctx.currentTime + delay);
+        osc.stop(this.ctx.currentTime + delay + duration);
+      },
+      click() { this.playTone(620, "sine", 0.06, 0.05); },
+      error() { this.playTone(180, "sawtooth", 0.22, 0.09); },
+      unlock() {
+        this.playTone(523.25, "triangle", 0.14, 0.09, 0);
+        this.playTone(659.25, "triangle", 0.14, 0.09, 0.1);
+        this.playTone(783.99, "triangle", 0.25, 0.1, 0.2);
+      },
+      kakao() {
+        this.playTone(880, "sine", 0.09, 0.08, 0);
+        this.playTone(1174.66, "sine", 0.15, 0.08, 0.09);
+      },
+      centrifuge() {
+        for (let i = 0; i < 8; i++) {
+          this.playTone(220 + i * 55, "triangle", 0.16, 0.05, i * 0.18);
+        }
+      },
+      alarm() {
+        this.playTone(440, "sawtooth", 0.25, 0.1, 0);
+        this.playTone(330, "sawtooth", 0.35, 0.1, 0.26);
+      }
+    };
+
+    function toggleMute() {
+      SoundFX.muted = !SoundFX.muted;
+      document.getElementById("mute-btn").textContent = SoundFX.muted ? "🔇" : "🔊";
+    }
+
     // ==================== 게임 상태 관리 ====================
     const state = {
       started: false,
@@ -224,19 +300,26 @@
       seconds: 0,
       timerInterval: null,
       hintsUsed: 0,
-      hintStepPerPuzzle: {},
+      uvLightActive: false,
+      sunbaeAct: 1, // 1: 친절한 조력자, 2: 의심·경고, 3: 공범 회유
+      phase2Active: false,
+      phase2Remaining: 300, // 5분 (300초)
+      phase2Interval: null,
       puzzles: {
-        drawerUnlocked: false,   // 퍼즐 1: 실험노트 날짜(1118)로 서랍 잠금 해제 -> 피펫 & 시약 획득
-        reagentMixed: false,     // 퍼즐 2: 피펫 시약 조합 (500, 200, 50) -> UV 코드 382 발견
-        freezerOpened: false,    // 퍼즐 3: 냉동고 원소번호(111726) 해제
-        sampleBoxOpened: false,  // 퍼즐 4: 냉동고 속 시료함 UV 코드(382) 해제 -> 비상 출입카드 획득
-        monitorDecoded: false    // 퍼즐 5: 모니터 흡광도 그래프 숫자(7429) 확인
+        drawerUnlocked: false,    // 1118 입력 -> UV 손전등 & 수상한 튜브 획득
+        uvBoardRevealed: false,   // UV 손전등으로 화이트보드 형광 메모 해독
+        reagentMixed: false,      // 피펫 시약 조합 (500, 200, 50) -> 발색 코드 382
+        centrifugeDone: false,    // 원심분리기 가동 -> [원본 데이터 USB] 획득
+        freezerOpened: false,     // 냉동고 111726 해제
+        receiptFound: false,      // 냉동고 빈 항체 박스 조사 -> [유령업체 횡령 영수증] 획득
+        sampleBoxOpened: false,   // 냉동고 보안 시료함 382 해제 -> [비상 출입카드] 획득
+        pcCracked: false          // 분석 PC 그래프 7429 해제 -> 비리 폭로 & Phase 2 발동
       },
       inventory: []
     };
 
     const WALL_NAMES = [
-      "북쪽 벽 (1/4) : 메인 실험대 & 시약 선반",
+      "북쪽 벽 (1/4) : 중앙 실험대 & 원심분리기",
       "동쪽 벽 (2/4) : -80℃ 초저온 냉동고 & 주기율표",
       "남쪽 벽 (3/4) : 교수님 화이트보드 & 분석 PC",
       "서쪽 벽 (4/4) : 자동 출입문 & 보안 인터폰"
@@ -247,36 +330,51 @@
         id: "notebook",
         name: "선배의 실험노트",
         icon: "📓",
-        desc: "하선배가 쓰던 실험노트. 매주 화요일마다 랩미팅 겸 정기 샘플링을 진행한 기록이 적혀 있다. (11/04, 11/11, [잉크 번짐], 11/25)"
+        desc: "매주 화요일 정기 샘플링 기록(11/04, 11/11, [지워짐], 11/25). 마지막 페이지 구석에 '서랍 비번은 3주차 화요일 4자리'라고 적혀 있다."
       },
-      pipette: {
-        id: "pipette",
-        name: "마이크로피펫 & 시약",
-        icon: "🧪",
-        desc: "정밀 마이크로피펫과 Buffer A, Enzyme B, Substrate C 시약 3종. 정확한 부피로 섞으면 발색 반응이 일어난다."
-      },
-      uvNote: {
-        id: "uvNote",
-        name: "발색 시약 UV 메모",
+      uvLight: {
+        id: "uvLight",
+        name: "UV 손전등",
         icon: "🔦",
-        desc: "시약 튜브 라벨에서 형광으로 떠오른 3자리 숫자: [ 3 - 8 - 2 ]. 초저온 냉동고 내부 보관함 잠금번호인 듯하다."
+        desc: "특수 형광 염료를 비추는 휴대용 UV 손전등. 남쪽 벽 화이트보드의 지워진 필기를 비춰볼 수 있을 것 같다."
       },
-      periodicMemo: {
-        id: "periodicMemo",
-        name: "원소기호 메모",
-        icon: "⚛️",
-        desc: "냉동고 위 시약병 순서: Na(나트륨=11), Cl(염소=17), Fe(철=26)."
+      suspiciousTube: {
+        id: "suspiciousTube",
+        name: "수상한 원심튜브",
+        icon: "🧪",
+        desc: "검은 절연테이프로 감싸진 1.5mL 마이크로튜브. 안에 칩 형태의 작은 물체가 가라앉아 있다. 원심분리기로 분리해 보자."
+      },
+      rawUsb: {
+        id: "rawUsb",
+        name: "원본 데이터 USB",
+        icon: "💾",
+        isEvidence: true,
+        desc: "[결정적 증거 ①] 원심분리기로 분리해낸 방수 USB. 다음 주 SCI 투고 예정인 논문의 실제 실험(완전 실패) 원본 데이터와 로그가 담겨 있다."
+      },
+      receipt: {
+        id: "receipt",
+        name: "횡령 영수증",
+        icon: "📄",
+        isEvidence: true,
+        desc: "[결정적 증거 ②] -80℃ 냉동고의 빈 항체 상자 밑에 숨겨진 세금계산서. 수천만 원짜리 시약 구매 내역이 페이퍼컴퍼니로 빠져나간 증거다."
       },
       keycard: {
         id: "keycard",
         name: "비상 출입카드",
         icon: "💳",
-        desc: "시료함 안에서 찾은 연구실 비상 출입카드! 서쪽 벽 자동문 리더기에 태그할 수 있다."
+        desc: "냉동고 보안 시료함(382) 안에서 확보한 연구실 비상 출입카드. 서쪽 벽 출입문 리더기에 태그할 수 있다."
+      },
+      uvCodeMemo: {
+        id: "uvCodeMemo",
+        name: "발색 코드 메모",
+        icon: "🧬",
+        desc: "Buffer A(500), Enzyme B(200), Substrate C(50) 조합 후 나타난 형광 숫자: [ 3 - 8 - 2 ]."
       }
     };
 
     // ==================== 게임 시작 및 타이머 ====================
     function startGame() {
+      SoundFX.unlock();
       document.getElementById("intro-screen").classList.add("hidden");
       const gameScreen = document.getElementById("game-screen");
       gameScreen.classList.remove("hidden");
@@ -301,29 +399,105 @@
     }
 
     function showToast(msg) {
-      const toast = document.getElementById("status-toast");
-      toast.textContent = msg;
+      document.getElementById("status-toast").textContent = msg;
     }
 
-    function updateProgress() {
-      const solvedCount = Object.values(state.puzzles).filter(Boolean).length;
-      document.getElementById("progress-display").textContent = `${solvedCount} / 5 퍼즐`;
+    function updateEvidenceCount() {
+      let count = 0;
+      if (state.inventory.includes("rawUsb")) count++;
+      if (state.inventory.includes("receipt")) count++;
+      document.getElementById("evidence-display").textContent = `${count} / 2`;
     }
 
     function addItem(itemId) {
       if (!state.inventory.includes(itemId)) {
         state.inventory.push(itemId);
         renderInventory();
+        updateEvidenceCount();
+        checkSunbaePlotTwist();
       }
+    }
+
+    // ==================== 하선배 카톡 스토리 반전 트리거 ====================
+    function pushSunbaeMessage(text, statusText = null) {
+      SoundFX.kakao();
+      document.getElementById("kakao-unread").classList.remove("hidden");
+      if (statusText) {
+        document.getElementById("kakao-status-msg").textContent = statusText;
+      }
+      const box = document.getElementById("kakao-messages");
+      box.innerHTML += `
+        <div class="flex items-start gap-2">
+          <div class="w-8 h-8 rounded-xl bg-slate-900 text-rose-400 flex items-center justify-center font-bold text-xs shrink-0">하</div>
+          <div class="bg-white text-slate-900 border border-rose-300 rounded-2xl rounded-tl-none px-3.5 py-2.5 shadow-sm max-w-[84%] leading-relaxed">
+            ${text}
+          </div>
+        </div>
+      `;
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function checkSunbaePlotTwist() {
+      const hasEvidence = state.inventory.includes("rawUsb") || state.inventory.includes("receipt");
+      if (hasEvidence && state.sunbaeAct === 1) {
+        state.sunbaeAct = 2;
+        document.getElementById("kakao-header").classList.replace("bg-[#A9BDCE]", "bg-slate-800");
+        document.getElementById("kakao-header").classList.replace("text-slate-900", "text-rose-200");
+        pushSunbaeMessage(
+          "⚠️ 야, 너 아직도 랩실이야? CCTV 알림 떴는데 냉동고랑 원심분리기는 왜 건드렸어? 쓸데없는 거 뒤지지 말고 아무것도 못 본 걸로 하고 당장 나와.",
+          "상태메시지: ...CCTV 확인 중"
+        );
+        showToast("📱 하선배에게서 섬뜩한 카톡이 도착했습니다! 우측 상단 카톡을 확인하세요.");
+      }
+    }
+
+    // ==================== Phase 2 비상 경보 모드 발동 ====================
+    function triggerPhase2() {
+      if (state.phase2Active) return;
+      state.phase2Active = true;
+      state.sunbaeAct = 3;
+      SoundFX.alarm();
+
+      document.body.classList.add("phase2-mode", "bg-rose-950/30");
+      document.getElementById("phase2-banner").classList.remove("hidden");
+      document.getElementById("viewport-frame").classList.add("phase2-alert-frame");
+      document.getElementById("top-header").classList.add("border-rose-500/60");
+
+      pushSunbaeMessage(
+        "🚨 방금 서버 보안 폴더 접근 로그 떴어. 교수님도 아시면 너 대학원 추천서고 뭐고 인생 끝이야. PC 화면에서 [서버 데이터 초기화 승인] 누르고 나와. 그럼 이번 SCI 논문 공동 2저자에 네 이름 올려줄게. 선택해.",
+        "상태메시지: 원격 서버 초기화 대기 중"
+      );
+
+      // 카톡 하단에도 공범 수락 버튼 추가
+      document.getElementById("kakao-footer").innerHTML = `
+        <button onclick="requestHint()" class="w-full py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-900 font-bold text-xs">
+          💬 탈출 방법 물어보기 (힌트)
+        </button>
+        <button onclick="closeKakaoModal(); triggerEnding('accomplice');" class="w-full py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-black text-xs sm:text-sm shadow">
+          😈 하선배 제안 수락: 데이터 지우고 SCI 논문 2저자 되기
+        </button>
+      `;
+
+      state.phase2Interval = setInterval(() => {
+        if (state.ended) return;
+        state.phase2Remaining--;
+        document.getElementById("phase2-countdown").textContent = formatTime(Math.max(0, state.phase2Remaining));
+        if (state.phase2Remaining <= 0) {
+          clearInterval(state.phase2Interval);
+          triggerEnding("bad_timeout");
+        }
+      }, 1000);
     }
 
     // ==================== 4면 벽 회전 ====================
     function changeWall(dir) {
+      SoundFX.click();
       state.currentWall = (state.currentWall + dir + 4) % 4;
       renderWall();
     }
 
     function setWall(idx) {
+      SoundFX.click();
       state.currentWall = idx;
       renderWall();
     }
@@ -348,87 +522,80 @@
       }
 
       const vp = document.getElementById("wall-viewport");
+      const accent = state.phase2Active ? "#fb7185" : "#38bdf8";
 
       if (state.currentWall === 0) {
-        // 북쪽 벽: 메인 실험대 (실험노트, 잠긴 시약 서랍, 피펫 거치대, 밤샘 실험 PCR 기기)
+        // 북쪽 벽: 실험노트, 시약 서랍, 마이크로피펫 조합대, 원심분리기
         vp.innerHTML = `
           <svg viewBox="0 0 800 440" class="w-full max-w-4xl h-auto rounded-2xl shadow-inner bg-slate-950 border border-slate-800">
-            <defs>
-              <linearGradient id="wallGrad1" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#0f172a"/>
-                <stop offset="100%" stop-color="#1e293b"/>
-              </linearGradient>
-            </defs>
-            <rect width="800" height="440" fill="url(#wallGrad1)"/>
+            <rect width="800" height="440" fill="${state.phase2Active ? '#180910' : '#0f172a'}"/>
             <!-- 상단 시약 선반 -->
-            <rect x="90" y="55" width="620" height="14" rx="4" fill="#334155"/>
-            <rect x="130" y="25" width="26" height="30" rx="4" fill="#06b6d4" opacity="0.8"/>
-            <rect x="165" y="20" width="30" height="35" rx="4" fill="#10b981" opacity="0.8"/>
-            <rect x="205" y="28" width="24" height="27" rx="4" fill="#f59e0b" opacity="0.8"/>
-            <text x="400" y="45" fill="#94a3b8" font-size="13" text-anchor="middle" font-weight="bold">BIOCHEMISTRY BENCH #01</text>
+            <rect x="85" y="55" width="630" height="14" rx="4" fill="#334155"/>
+            <rect x="130" y="25" width="26" height="30" rx="4" fill="#06b6d4" opacity="0.85"/>
+            <rect x="165" y="20" width="30" height="35" rx="4" fill="#10b981" opacity="0.85"/>
+            <rect x="205" y="28" width="24" height="27" rx="4" fill="#f59e0b" opacity="0.85"/>
+            <text x="400" y="45" fill="#94a3b8" font-size="13" text-anchor="middle" font-weight="bold">MOLECULAR BENCH #01</text>
 
             <!-- 실험대 상판 -->
-            <rect x="60" y="250" width="680" height="22" rx="6" fill="#475569"/>
-            <rect x="80" y="272" width="640" height="145" fill="#1e293b" stroke="#334155" stroke-width="2"/>
+            <rect x="55" y="250" width="690" height="22" rx="6" fill="#475569"/>
+            <rect x="75" y="272" width="650" height="145" fill="#1e293b" stroke="#334155" stroke-width="2"/>
 
-            <!-- 오브젝트 1: 선배의 실험노트 -->
+            <!-- 1. 선배의 실험노트 -->
             <g onclick="inspectNotebook()" class="hotspot">
-              <rect x="120" y="205" width="115" height="45" rx="6" fill="#f8fafc" stroke="#38bdf8" stroke-width="2"/>
-              <rect x="120" y="205" width="16" height="45" rx="3" fill="#0284c7"/>
-              <line x1="146" y1="220" x2="220" y2="220" stroke="#64748b" stroke-width="2"/>
-              <line x1="146" y1="232" x2="205" y2="232" stroke="#94a3b8" stroke-width="2"/>
-              <rect x="122" y="175" width="110" height="22" rx="11" fill="#0f172a" stroke="#38bdf8" stroke-width="1"/>
-              <text x="177" y="190" fill="#38bdf8" font-size="11" text-anchor="middle" font-weight="bold">📓 실험노트</text>
+              <rect x="105" y="205" width="115" height="45" rx="6" fill="#f8fafc" stroke="${accent}" stroke-width="2"/>
+              <rect x="105" y="205" width="16" height="45" rx="3" fill="#0284c7"/>
+              <line x1="132" y1="220" x2="205" y2="220" stroke="#64748b" stroke-width="2"/>
+              <line x1="132" y1="232" x2="190" y2="232" stroke="#94a3b8" stroke-width="2"/>
+              <rect x="107" y="175" width="110" height="22" rx="11" fill="#0f172a" stroke="${accent}" stroke-width="1"/>
+              <text x="162" y="190" fill="${accent}" font-size="11" text-anchor="middle" font-weight="bold">📓 실험노트</text>
             </g>
 
-            <!-- 오브젝트 2: 잠긴 시약/피펫 서랍 -->
+            <!-- 2. 잠긴 시약 서랍 -->
             <g onclick="inspectDrawer()" class="hotspot">
-              <rect x="115" y="292" width="220" height="105" rx="8" fill="#0f172a" stroke="${state.puzzles.drawerUnlocked ? '#10b981' : '#f59e0b'}" stroke-width="2.5"/>
-              <rect x="195" y="325" width="60" height="32" rx="6" fill="#1e293b" stroke="${state.puzzles.drawerUnlocked ? '#10b981' : '#f59e0b'}" stroke-width="2"/>
-              <text x="225" y="346" fill="${state.puzzles.drawerUnlocked ? '#34d399' : '#fbbf24'}" font-size="13" text-anchor="middle" font-weight="bold">
+              <rect x="105" y="292" width="220" height="105" rx="8" fill="#0f172a" stroke="${state.puzzles.drawerUnlocked ? '#10b981' : '#f59e0b'}" stroke-width="2.5"/>
+              <rect x="185" y="325" width="60" height="32" rx="6" fill="#1e293b" stroke="${state.puzzles.drawerUnlocked ? '#10b981' : '#f59e0b'}" stroke-width="2"/>
+              <text x="215" y="346" fill="${state.puzzles.drawerUnlocked ? '#34d399' : '#fbbf24'}" font-size="13" text-anchor="middle" font-weight="bold">
                 ${state.puzzles.drawerUnlocked ? 'OPEN' : '🔒 4자리'}
               </text>
-              <text x="225" y="382" fill="#cbd5e1" font-size="12" text-anchor="middle">시약 & 피펫 보관 서랍</text>
+              <text x="215" y="382" fill="#cbd5e1" font-size="12" text-anchor="middle">보안 시약 서랍</text>
             </g>
 
-            <!-- 오브젝트 3: 피펫 & 시약 혼합 워크스테이션 -->
+            <!-- 3. 마이크로피펫 & 시약 워크스테이션 -->
             <g onclick="openPipettePuzzle()" class="hotspot">
-              <rect x="315" y="155" width="175" height="95" rx="12" fill="#0f172a" stroke="${state.puzzles.reagentMixed ? '#10b981' : '#22d3ee'}" stroke-width="2"/>
-              <!-- 시약병 3개 -->
-              <rect x="340" y="195" width="24" height="42" rx="4" fill="#38bdf8"/>
-              <rect x="374" y="195" width="24" height="42" rx="4" fill="#a855f7"/>
-              <rect x="408" y="195" width="24" height="42" rx="4" fill="#f59e0b"/>
-              <!-- 피펫 -->
-              <rect x="452" y="172" width="12" height="65" rx="4" fill="#e2e8f0"/>
-              <polygon points="454,237 462,237 458,248" fill="#38bdf8"/>
-              <rect x="332" y="125" width="140" height="22" rx="11" fill="#0f172a" stroke="#22d3ee" stroke-width="1"/>
-              <text x="402" y="140" fill="#22d3ee" font-size="11" text-anchor="middle" font-weight="bold">🧪 시약 & 피펫 조합대</text>
+              <rect x="295" y="155" width="185" height="95" rx="12" fill="#0f172a" stroke="${state.puzzles.reagentMixed ? '#10b981' : accent}" stroke-width="2"/>
+              <rect x="320" y="195" width="24" height="42" rx="4" fill="#38bdf8"/>
+              <rect x="354" y="195" width="24" height="42" rx="4" fill="#a855f7"/>
+              <rect x="388" y="195" width="24" height="42" rx="4" fill="#f59e0b"/>
+              <rect x="435" y="172" width="12" height="65" rx="4" fill="#e2e8f0"/>
+              <polygon points="437,237 445,237 441,248" fill="#38bdf8"/>
+              <rect x="315" y="125" width="145" height="22" rx="11" fill="#0f172a" stroke="${accent}" stroke-width="1"/>
+              <text x="387" y="140" fill="${accent}" font-size="11" text-anchor="middle" font-weight="bold">🧬 피펫 & 시약 조합대</text>
             </g>
 
-            <!-- 오브젝트 4: PCR 머신 & 커피머신 (엔딩 3 트리거 가능) -->
-            <g onclick="inspectPCRMachine()" class="hotspot">
-              <rect x="535" y="160" width="155" height="90" rx="10" fill="#1e293b" stroke="#94a3b8" stroke-width="2"/>
-              <rect x="552" y="175" width="75" height="40" rx="4" fill="#064e3b" stroke="#10b981" stroke-width="1.5"/>
-              <text x="589" y="199" fill="#34d399" font-size="11" font-family="monospace" text-anchor="middle">PCR READY</text>
-              <circle cx="655" cy="195" r="14" fill="#334155" stroke="#64748b" stroke-width="2"/>
-              <rect x="542" y="128" width="140" height="22" rx="11" fill="#0f172a" stroke="#94a3b8" stroke-width="1"/>
-              <text x="612" y="143" fill="#e2e8f0" font-size="11" text-anchor="middle" font-weight="bold">🧬 PCR 장비 & 믹스커피</text>
+            <!-- 4. 고속 원심분리기 (신규 기믹) -->
+            <g onclick="inspectCentrifuge()" class="hotspot">
+              <rect x="525" y="150" width="175" height="100" rx="14" fill="#1e293b" stroke="${state.puzzles.centrifugeDone ? '#10b981' : '#f472b6'}" stroke-width="2.5"/>
+              <ellipse cx="612" cy="162" rx="58" ry="14" fill="#334155" stroke="#94a3b8" stroke-width="1.5"/>
+              <rect x="555" y="192" width="115" height="36" rx="6" fill="#090d16" stroke="#475569"/>
+              <text x="612" y="215" fill="${state.puzzles.centrifugeDone ? '#34d399' : '#f472b6'}" font-family="monospace" font-size="12" font-weight="bold" text-anchor="middle">
+                ${state.puzzles.centrifugeDone ? 'SEPARATED' : '10,000 RPM'}
+              </text>
+              <rect x="537" y="120" width="150" height="22" rx="11" fill="#0f172a" stroke="#f472b6" stroke-width="1"/>
+              <text x="612" y="135" fill="#f9a8d4" font-size="11" text-anchor="middle" font-weight="bold">🌀 고속 원심분리기</text>
             </g>
           </svg>
         `;
       } else if (state.currentWall === 1) {
-        // 동쪽 벽: -80℃ 초저온 냉동고 & 주기율표 포스터
+        // 동쪽 벽: 주기율표 & -80℃ 초저온 냉동고
         vp.innerHTML = `
           <svg viewBox="0 0 800 440" class="w-full max-w-4xl h-auto rounded-2xl shadow-inner bg-slate-950 border border-slate-800">
-            <rect width="800" height="440" fill="#0f172a"/>
-            <!-- 바닥 라인 -->
+            <rect width="800" height="440" fill="${state.phase2Active ? '#180910' : '#0f172a'}"/>
             <rect x="0" y="395" width="800" height="45" fill="#1e293b"/>
 
-            <!-- 오브젝트 1: 대형 주기율표 브로마이드 -->
+            <!-- 주기율표 포스터 -->
             <g onclick="inspectPeriodicTable()" class="hotspot">
-              <rect x="75" y="65" width="310" height="210" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="2.5"/>
-              <text x="230" y="95" fill="#38bdf8" font-size="15" font-weight="bold" text-anchor="middle">PERIODIC TABLE OF ELEMENTS</text>
-              <!-- 미니 원소 타일들 -->
+              <rect x="75" y="65" width="310" height="210" rx="10" fill="#1e293b" stroke="${accent}" stroke-width="2.5"/>
+              <text x="230" y="95" fill="${accent}" font-size="15" font-weight="bold" text-anchor="middle">PERIODIC TABLE OF ELEMENTS</text>
               <g font-family="monospace" font-size="11" text-anchor="middle">
                 <rect x="95" y="115" width="44" height="44" rx="5" fill="#0f172a" stroke="#38bdf8"/><text x="117" y="133" fill="#94a3b8">2</text><text x="117" y="150" fill="#fff" font-weight="bold">He</text>
                 <rect x="148" y="115" width="44" height="44" rx="5" fill="#0f172a" stroke="#38bdf8"/><text x="170" y="133" fill="#94a3b8">3</text><text x="170" y="150" fill="#fff" font-weight="bold">Li</text>
@@ -442,100 +609,94 @@
                 <rect x="254" y="170" width="44" height="44" rx="5" fill="#0f172a" stroke="#64748b"/><text x="276" y="188" fill="#94a3b8">29</text><text x="276" y="205" fill="#fff" font-weight="bold">Cu</text>
                 <rect x="307" y="170" width="44" height="44" rx="5" fill="#0f172a" stroke="#64748b"/><text x="329" y="188" fill="#94a3b8">47</text><text x="329" y="205" fill="#fff" font-weight="bold">Ag</text>
               </g>
-              <text x="230" y="252" fill="#7dd3fc" font-size="12" text-anchor="middle">🔍 클릭하여 주기율표 크게 보기</text>
+              <text x="230" y="252" fill="#7dd3fc" font-size="12" text-anchor="middle">🔍 클릭하여 주기율표 확대</text>
             </g>
 
-            <!-- 오브젝트 2: -80℃ 초저온 냉동고 -->
+            <!-- -80℃ 초저온 냉동고 -->
             <g onclick="inspectFreezer()" class="hotspot">
-              <!-- 냉동고 본체 -->
-              <rect x="455" y="95" width="245" height="300" rx="14" fill="#e2e8f0" stroke="${state.puzzles.freezerOpened ? '#10b981' : '#38bdf8'}" stroke-width="3.5"/>
+              <rect x="455" y="95" width="245" height="300" rx="14" fill="#e2e8f0" stroke="${state.puzzles.freezerOpened ? '#10b981' : accent}" stroke-width="3.5"/>
               <rect x="470" y="112" width="215" height="145" rx="8" fill="#cbd5e1"/>
               <rect x="470" y="268" width="215" height="112" rx="8" fill="#cbd5e1"/>
 
-              <!-- 냉동고 위 시약병 3개 (Na, Cl, Fe) -->
-              <g>
-                <rect x="485" y="52" width="38" height="43" rx="5" fill="#0284c7" stroke="#bae6fd" stroke-width="1.5"/>
-                <text x="504" y="79" fill="#fff" font-size="13" font-weight="bold" text-anchor="middle">Na</text>
+              <!-- 시약병 3개 (Na, Cl, Fe) -->
+              <rect x="485" y="52" width="38" height="43" rx="5" fill="#0284c7" stroke="#bae6fd" stroke-width="1.5"/>
+              <text x="504" y="79" fill="#fff" font-size="13" font-weight="bold" text-anchor="middle">Na</text>
+              <rect x="535" y="52" width="38" height="43" rx="5" fill="#059669" stroke="#a7f3d0" stroke-width="1.5"/>
+              <text x="554" y="79" fill="#fff" font-size="13" font-weight="bold" text-anchor="middle">Cl</text>
+              <rect x="585" y="52" width="38" height="43" rx="5" fill="#d97706" stroke="#fde68a" stroke-width="1.5"/>
+              <text x="604" y="79" fill="#fff" font-size="13" font-weight="bold" text-anchor="middle">Fe</text>
 
-                <rect x="535" y="52" width="38" height="43" rx="5" fill="#059669" stroke="#a7f3d0" stroke-width="1.5"/>
-                <text x="554" y="79" fill="#fff" font-size="13" font-weight="bold" text-anchor="middle">Cl</text>
-
-                <rect x="585" y="52" width="38" height="43" rx="5" fill="#d97706" stroke="#fde68a" stroke-width="1.5"/>
-                <text x="604" y="79" fill="#fff" font-size="13" font-weight="bold" text-anchor="middle">Fe</text>
-              </g>
-
-              <!-- 디지털 온도 표시창 -->
               <rect x="490" y="130" width="120" height="38" rx="6" fill="#090d16"/>
               <text x="550" y="155" fill="#22d3ee" font-family="monospace" font-size="18" font-weight="bold" text-anchor="middle">-80.0 °C</text>
 
-              <!-- 손잡이 & 키패드 -->
               <rect x="645" y="185" width="16" height="85" rx="6" fill="#334155"/>
               <rect x="500" y="195" width="110" height="42" rx="6" fill="#0f172a" stroke="${state.puzzles.freezerOpened ? '#10b981' : '#f59e0b'}" stroke-width="2"/>
               <text x="555" y="221" fill="${state.puzzles.freezerOpened ? '#34d399' : '#fbbf24'}" font-size="12" font-weight="bold" text-anchor="middle">
-                ${state.puzzles.freezerOpened ? 'UNLOCKED' : '🔒 6자리 코드'}
+                ${state.puzzles.freezerOpened ? '내부 조사하기' : '🔒 6자리 코드'}
               </text>
             </g>
           </svg>
         `;
       } else if (state.currentWall === 2) {
-        // 남쪽 벽: 교수님 화이트보드 & 분석 PC 모니터
+        // 남쪽 벽: 교수님 화이트보드 (UV 손전등 반응) & 분석 PC
         vp.innerHTML = `
           <svg viewBox="0 0 800 440" class="w-full max-w-4xl h-auto rounded-2xl shadow-inner bg-slate-950 border border-slate-800">
-            <rect width="800" height="440" fill="#0f172a"/>
-            <!-- 책상 -->
+            <rect width="800" height="440" fill="${state.phase2Active ? '#180910' : '#0f172a'}"/>
             <rect x="440" y="295" width="310" height="18" rx="5" fill="#475569"/>
             <rect x="465" y="313" width="260" height="110" fill="#1e293b"/>
 
-            <!-- 오브젝트 1: 교수님 화이트보드 -->
+            <!-- 교수님 화이트보드 -->
             <g onclick="inspectWhiteboard()" class="hotspot">
-              <rect x="55" y="55" width="355" height="235" rx="10" fill="#f8fafc" stroke="#38bdf8" stroke-width="4"/>
-              <text x="232" y="88" fill="#0f172a" font-size="15" font-weight="900" text-anchor="middle">📌 지난 랩미팅 메모 (교수님 필기)</text>
-              <line x1="75" y1="100" x2="390" y2="100" stroke="#cbd5e1" stroke-width="2"/>
+              <rect x="55" y="55" width="355" height="235" rx="10" fill="${state.uvLightActive ? '#1e1b4b' : '#f8fafc'}" stroke="${state.uvLightActive ? '#c084fc' : accent}" stroke-width="4"/>
+              <text x="232" y="88" fill="${state.uvLightActive ? '#e9d5ff' : '#0f172a'}" font-size="15" font-weight="900" text-anchor="middle">
+                ${state.uvLightActive ? '🔦 UV 형광 잉크 활성화됨!' : '📌 지난 랩미팅 메모 (화이트보드)'}
+              </text>
+              <line x1="75" y1="100" x2="390" y2="100" stroke="${state.uvLightActive ? '#6b21a8' : '#cbd5e1'}" stroke-width="2"/>
 
-              <text x="80" y="130" fill="#1e293b" font-size="13" font-weight="bold">1. 발색 시약 최적 비율 (금요일까지 완료):</text>
-              <text x="95" y="152" fill="#0284c7" font-size="13" font-weight="bold">Buffer A: 500 µL / Enzyme B: 200 µL / Sub C: 50 µL</text>
+              <text x="80" y="132" fill="${state.uvLightActive ? '#c4b5fd' : '#1e293b'}" font-size="13" font-weight="bold">1. 발색 시약 최적 비율:</text>
+              <text x="95" y="155" fill="${state.uvLightActive ? '#38bdf8' : '#94a3b8'}" font-size="13" font-weight="bold">
+                ${state.uvLightActive ? 'Buffer A: 500 / Enzyme B: 200 / Sub C: 50 µL' : '[형광 잉크로 지워져 있음 - UV 광원 필요]'}
+              </text>
 
-              <text x="80" y="185" fill="#1e293b" font-size="13" font-weight="bold">2. -80℃ 냉동고 잠금 규칙:</text>
-              <text x="95" y="207" fill="#b45309" font-size="13" font-weight="bold">냉동고 위 시약 3병의 [원자번호] 순서대로!</text>
+              <text x="80" y="190" fill="${state.uvLightActive ? '#c4b5fd' : '#1e293b'}" font-size="13" font-weight="bold">2. -80℃ 냉동고 잠금 규칙:</text>
+              <text x="95" y="212" fill="${state.uvLightActive ? '#fbbf24' : '#b45309'}" font-size="13" font-weight="bold">냉동고 위 시약 3병의 [원자번호] 6자리</text>
 
-              <text x="80" y="240" fill="#be123c" font-size="13" font-weight="bold">3. 출입문 마스터 PIN = PC 흡광도 그래프의 4자리 숫자</text>
-              <text x="232" y="275" fill="#64748b" font-size="11" text-anchor="middle">🔍 클릭하여 화이트보드 확대</text>
+              <text x="80" y="245" fill="${state.uvLightActive ? '#f472b6' : '#be123c'}" font-size="13" font-weight="bold">
+                ${state.uvLightActive ? '3. PC 비밀폴더 PIN = 흡광도 그래프 숫자!' : '3. 분석 PC 그래프 숫자 = 보안 PIN'}
+              </text>
+              <text x="232" y="276" fill="${state.uvLightActive ? '#a855f7' : '#64748b'}" font-size="11" text-anchor="middle">🔍 클릭하여 화이트보드 조사</text>
             </g>
 
-            <!-- 오브젝트 2: 분석 PC 모니터 -->
+            <!-- 분석 PC 모니터 -->
             <g onclick="inspectMonitor()" class="hotspot">
-              <!-- 모니터 베젤 -->
-              <rect x="465" y="105" width="260" height="165" rx="12" fill="#1e293b" stroke="#22d3ee" stroke-width="3"/>
+              <rect x="465" y="105" width="260" height="165" rx="12" fill="#1e293b" stroke="${state.puzzles.pcCracked ? '#f43f5e' : '#22d3ee'}" stroke-width="3"/>
               <rect x="480" y="120" width="230" height="130" rx="6" fill="#020617"/>
-              <!-- 스탠드 -->
               <rect x="580" y="270" width="30" height="25" fill="#64748b"/>
               <rect x="550" y="290" width="90" height="8" rx="4" fill="#94a3b8"/>
 
-              <!-- 미니 그래프 미리보기 -->
               <polyline points="495,155 525,155 508,215" fill="none" stroke="#22d3ee" stroke-width="3"/>
               <polyline points="555,155 545,190 575,190 575,155 575,215" fill="none" stroke="#34d399" stroke-width="3"/>
-              <text x="595" y="242" fill="#38bdf8" font-size="11" text-anchor="middle" font-weight="bold">📊 클릭하여 흡광도 데이터 분석</text>
+              <text x="595" y="242" fill="${state.puzzles.pcCracked ? '#fb7185' : '#38bdf8'}" font-size="11" text-anchor="middle" font-weight="bold">
+                ${state.puzzles.pcCracked ? '🚨 비밀폴더 열림 (클릭)' : '📊 분석 PC & 비밀폴더'}
+              </text>
             </g>
           </svg>
         `;
       } else {
-        // 서쪽 벽: 자동 출입문, 도어락 키패드 & 카드리더기, 경비실 비상 인터폰
+        // 서쪽 벽: 자동 출입문 & 보안 인터폰
         vp.innerHTML = `
           <svg viewBox="0 0 800 440" class="w-full max-w-4xl h-auto rounded-2xl shadow-inner bg-slate-950 border border-slate-800">
-            <rect width="800" height="440" fill="#0f172a"/>
-            <!-- 비상구 유도등 -->
-            <rect x="335" y="22" width="130" height="34" rx="6" fill="#059669" stroke="#34d399" stroke-width="2"/>
+            <rect width="800" height="440" fill="${state.phase2Active ? '#180910' : '#0f172a'}"/>
+            <rect x="335" y="22" width="130" height="34" rx="6" fill="${state.phase2Active ? '#e11d48' : '#059669'}" stroke="#fff" stroke-width="1.5"/>
             <text x="400" y="44" fill="#ffffff" font-size="14" font-weight="900" text-anchor="middle">EXIT 비상구</text>
 
-            <!-- 자동 출입문 -->
             <rect x="245" y="70" width="310" height="345" rx="8" fill="#1e293b" stroke="#475569" stroke-width="4"/>
             <line x1="400" y1="70" x2="400" y2="415" stroke="#0f172a" stroke-width="4"/>
-            <!-- 문 유리창 -->
             <rect x="275" y="105" width="95" height="150" rx="6" fill="#020617" stroke="#334155" stroke-width="2"/>
             <rect x="430" y="105" width="95" height="150" rx="6" fill="#020617" stroke="#334155" stroke-width="2"/>
             <text x="400" y="320" fill="#94a3b8" font-size="14" font-weight="bold" text-anchor="middle">AUTO DOOR (LOCKED)</text>
 
-            <!-- 오브젝트 1: 경비실 호출 비상 인터폰 (엔딩 2 트리거) -->
+            <!-- 경비실 비상 인터폰 -->
             <g onclick="inspectIntercom()" class="hotspot">
               <rect x="105" y="175" width="95" height="140" rx="12" fill="#1e293b" stroke="#f43f5e" stroke-width="2.5"/>
               <circle cx="152" cy="215" r="18" fill="#0f172a" stroke="#64748b" stroke-width="2"/>
@@ -544,18 +705,16 @@
               <text x="152" y="335" fill="#fda4af" font-size="11" text-anchor="middle">📞 비상 인터폰</text>
             </g>
 
-            <!-- 오브젝트 2: 도어락 마스터 키패드 & 카드 리더기 (엔딩 1 탈출) -->
+            <!-- 도어락 마스터 키패드 & 카드 리더기 -->
             <g onclick="inspectDoorLock()" class="hotspot">
-              <rect x="595" y="165" width="115" height="175" rx="14" fill="#0f172a" stroke="#22d3ee" stroke-width="3"/>
+              <rect x="595" y="165" width="115" height="175" rx="14" fill="#0f172a" stroke="${accent}" stroke-width="3"/>
               <rect x="612" y="182" width="81" height="30" rx="5" fill="#064e3b"/>
               <text x="652" y="202" fill="#34d399" font-family="monospace" font-size="12" font-weight="bold" text-anchor="middle">CARD + PIN</text>
-              <!-- 카드 태그 영역 -->
               <rect x="615" y="222" width="75" height="45" rx="6" fill="#1e293b" stroke="#38bdf8" stroke-dasharray="4 2"/>
               <text x="652" y="249" fill="#7dd3fc" font-size="11" font-weight="bold" text-anchor="middle">💳 CARD TAG</text>
-              <!-- 키패드 버튼 표현 -->
               <rect x="615" y="278" width="75" height="45" rx="6" fill="#1e293b"/>
               <text x="652" y="305" fill="#e2e8f0" font-size="12" font-weight="bold" text-anchor="middle">🔢 4자리 PIN</text>
-              <text x="652" y="360" fill="#22d3ee" font-size="12" font-weight="bold" text-anchor="middle">🚪 출입문 잠금장치</text>
+              <text x="652" y="360" fill="${accent}" font-size="12" font-weight="bold" text-anchor="middle">🚪 출입문 잠금장치</text>
             </g>
           </svg>
         `;
@@ -565,23 +724,27 @@
     // ==================== 인벤토리 렌더링 ====================
     function renderInventory() {
       const container = document.getElementById("inventory-slots");
-      document.getElementById("inventory-count").textContent = `${state.inventory.length} / 5 보유`;
+      document.getElementById("inventory-count").textContent = `${state.inventory.length} / 7 보유`;
       let html = "";
-      for (let i = 0; i < 5; i++) {
+      for (let i = 0; i < 7; i++) {
         const itemId = state.inventory[i];
         if (itemId) {
           const item = ITEM_DB[itemId];
+          const borderClass = item.isEvidence
+            ? "border-rose-500/80 bg-rose-950/30 hover:bg-rose-900/40"
+            : "border-cyan-500/40 bg-slate-800 hover:bg-slate-700";
           html += `
-            <button onclick="inspectInventoryItem('${itemId}')" class="flex flex-col items-center justify-center p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-cyan-500/40 transition text-center group">
-              <span class="text-2xl mb-1 group-hover:scale-110 transition">${item.icon}</span>
-              <span class="text-[11px] sm:text-xs font-bold text-slate-200 line-clamp-1">${item.name}</span>
+            <button onclick="inspectInventoryItem('${itemId}')" class="flex flex-col items-center justify-center p-2 rounded-xl border ${borderClass} transition text-center group relative">
+              ${item.isEvidence ? '<span class="absolute top-1 right-1 px-1 rounded bg-rose-600 text-[9px] font-black text-white">증거</span>' : ''}
+              <span class="text-xl sm:text-2xl mb-1 group-hover:scale-110 transition">${item.icon}</span>
+              <span class="text-[10px] sm:text-[11px] font-bold text-slate-200 line-clamp-1">${item.name}</span>
             </button>
           `;
         } else {
           html += `
-            <div class="flex flex-col items-center justify-center p-2.5 rounded-xl bg-slate-950/60 border border-slate-800/80 text-slate-600">
-              <span class="text-xl mb-1">·</span>
-              <span class="text-[11px]">빈 슬롯</span>
+            <div class="flex flex-col items-center justify-center p-2 rounded-xl bg-slate-950/60 border border-slate-800/80 text-slate-600">
+              <span class="text-lg mb-1">·</span>
+              <span class="text-[10px]">빈 슬롯</span>
             </div>
           `;
         }
@@ -590,11 +753,12 @@
     }
 
     function inspectInventoryItem(itemId) {
+      SoundFX.click();
       const item = ITEM_DB[itemId];
       openModal(`
         <div class="text-center space-y-4">
           <div class="text-5xl">${item.icon}</div>
-          <h3 class="text-xl font-black text-cyan-300">${item.name}</h3>
+          <h3 class="text-xl font-black ${item.isEvidence ? 'text-rose-400' : 'text-cyan-300'}">${item.name}</h3>
           <p class="text-sm sm:text-base text-slate-300 bg-slate-950 p-4 rounded-2xl border border-slate-800 leading-relaxed">
             ${item.desc}
           </p>
@@ -602,47 +766,46 @@
       `);
     }
 
-    // ==================== 모달 제어 ====================
     function openModal(html) {
       document.getElementById("modal-content").innerHTML = html;
       document.getElementById("modal-overlay").classList.remove("hidden");
     }
 
     function closeModal() {
+      SoundFX.click();
       document.getElementById("modal-overlay").classList.add("hidden");
     }
 
-    // ==================== 퍼즐 1: 선배의 실험노트 & 시약 서랍 ====================
+    // ==================== 퍼즐 1: 실험노트 & 시약 서랍 ====================
     function inspectNotebook() {
+      SoundFX.click();
       addItem("notebook");
       openModal(`
         <div class="space-y-4">
-          <div class="flex items-center gap-2 text-cyan-400 font-bold text-sm">
-            <span>📓 ITEM ACQUIRED</span>
-            <span>· 선배의 실험노트를 가방에 넣었습니다</span>
-          </div>
-          <h3 class="text-xl font-black text-white">하선배의 정기 샘플링 실험노트</h3>
-          <div class="bg-[#fefce8] text-slate-900 rounded-2xl p-5 space-y-3 border-2 border-amber-300 shadow-inner">
-            <p class="text-xs font-bold text-amber-800">[규칙] 매주 화요일 랩미팅 직후 정기 배양 샘플링 실시</p>
+          <div class="text-cyan-400 font-bold text-xs">📓 ITEM ACQUIRED · 선배의 실험노트</div>
+          <h3 class="text-xl font-black text-white">하선배의 정기 샘플링 노트</h3>
+          <div class="bg-[#fefce8] text-slate-900 rounded-2xl p-5 space-y-3 border-2 border-amber-300">
+            <p class="text-xs font-bold text-amber-800">[규칙] 매주 화요일 랩미팅 직후 정기 샘플링 실시</p>
             <div class="grid grid-cols-2 gap-2 font-mono-lab text-sm">
-              <div class="p-2.5 bg-white rounded-lg border border-amber-200">1주차: <strong>11 / 04</strong> (화) - 완료</div>
-              <div class="p-2.5 bg-white rounded-lg border border-amber-200">2주차: <strong>11 / 11</strong> (화) - 완료</div>
-              <div class="p-2.5 bg-rose-100 rounded-lg border border-rose-300 text-rose-800">3주차: <strong>[시약 얼룩으로 지워짐]</strong></div>
-              <div class="p-2.5 bg-white rounded-lg border border-amber-200">4주차: <strong>11 / 25</strong> (화) - 완료</div>
+              <div class="p-2.5 bg-white rounded-lg border border-amber-200">1주차: <strong>11 / 04</strong> (화)</div>
+              <div class="p-2.5 bg-white rounded-lg border border-amber-200">2주차: <strong>11 / 11</strong> (화)</div>
+              <div class="p-2.5 bg-rose-100 rounded-lg border border-rose-300 text-rose-800">3주차: <strong>[잉크 얼룩]</strong></div>
+              <div class="p-2.5 bg-white rounded-lg border border-amber-200">4주차: <strong>11 / 25</strong> (화)</div>
             </div>
-            <p class="text-xs text-slate-600 pt-1">※ 서랍 잠금장치에는 3주차 실험 날짜 4자리(MMDD)를 설정해 두었음.</p>
+            <p class="text-xs text-slate-700">※ 보안 서랍 비밀번호 = 3주차 화요일 날짜 4자리(MMDD)</p>
           </div>
         </div>
       `);
     }
 
     function inspectDrawer() {
+      SoundFX.click();
       if (state.puzzles.drawerUnlocked) {
         openModal(`
           <div class="text-center space-y-3">
             <div class="text-4xl">🔓</div>
-            <h3 class="text-xl font-bold text-emerald-400">이미 열린 서랍입니다</h3>
-            <p class="text-sm text-slate-300">서랍에서 꺼낸 <strong>마이크로피펫 & 시약</strong>으로 중앙 조합대에서 실험을 진행할 수 있습니다.</p>
+            <h3 class="text-xl font-bold text-emerald-400">이미 열린 보안 서랍</h3>
+            <p class="text-sm text-slate-300">서랍에서 꺼낸 <strong>UV 손전등</strong>은 남쪽 화이트보드에서, <strong>수상한 원심튜브</strong>는 오른쪽 원심분리기에서 사용할 수 있습니다.</p>
           </div>
         `);
         return;
@@ -650,13 +813,13 @@
 
       openModal(`
         <div class="space-y-4">
-          <h3 class="text-xl font-black text-amber-300">🔒 시약 & 피펫 보관 서랍</h3>
-          <p class="text-sm text-slate-300">4자리 숫자 비밀번호가 걸려 있습니다. 실험노트에서 지워진 3주차 날짜(MMDD)를 입력하세요.</p>
-          <div class="flex gap-2 justify-center my-4">
+          <h3 class="text-xl font-black text-amber-300">🔒 보안 시약 서랍</h3>
+          <p class="text-sm text-slate-300">실험노트에서 지워진 3주차 화요일 날짜 4자리(MMDD)를 입력하세요.</p>
+          <div class="flex justify-center my-3">
             <input id="drawer-code-input" type="text" maxlength="4" placeholder="0000"
               class="w-40 text-center font-mono-lab text-2xl font-bold tracking-widest py-3 rounded-xl bg-slate-950 border border-slate-700 text-cyan-300 focus:outline-none focus:border-cyan-400" />
           </div>
-          <button onclick="checkDrawerCode()" class="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black transition">
+          <button onclick="checkDrawerCode()" class="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black">
             잠금 해제
           </button>
         </div>
@@ -666,47 +829,148 @@
     function checkDrawerCode() {
       const input = document.getElementById("drawer-code-input");
       if (input.value.trim() === "1118") {
+        SoundFX.unlock();
         state.puzzles.drawerUnlocked = true;
-        addItem("pipette");
-        updateProgress();
+        addItem("uvLight");
+        addItem("suspiciousTube");
         renderWall();
-        showToast("🎉 서랍 잠금 해제! [마이크로피펫 & 시약]을 획득했습니다.");
+        showToast("🎉 서랍 해제! [🔦 UV 손전등]과 [🧪 수상한 원심튜브]를 획득했습니다.");
         openModal(`
           <div class="text-center space-y-4">
-            <div class="text-5xl">🧪</div>
+            <div class="text-5xl">🔦🧪</div>
             <h3 class="text-xl font-black text-emerald-400">서랍 잠금 해제 성공! (1118)</h3>
-            <p class="text-sm text-slate-300">서랍 안에서 <strong>마이크로피펫과 3종의 발색 시약(Buffer A, Enzyme B, Substrate C)</strong>을 획득했습니다!</p>
-            <button onclick="openPipettePuzzle()" class="w-full py-3 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold">
-              바로 피펫 시약 조합하러 가기 →
-            </button>
+            <p class="text-sm text-slate-300 leading-relaxed">
+              서랍 안에서 <strong>UV 손전등</strong>과 검은 테이프로 감싼 <strong>수상한 원심튜브</strong>를 발견했습니다!
+            </p>
           </div>
         `);
       } else {
+        SoundFX.error();
         input.classList.add("animate-shake", "border-rose-500");
         setTimeout(() => input.classList.remove("animate-shake", "border-rose-500"), 400);
-        showToast("❌ 비밀번호가 틀렸습니다. 11/11의 일주일 뒤 화요일 날짜는?");
+        showToast("❌ 비밀번호가 틀렸습니다. 11/11의 일주일 뒤 날짜(MMDD)를 입력하세요.");
       }
     }
 
-    // ==================== 퍼즐 2: 마이크로피펫 & 시약 부피 조합 ====================
-    function openPipettePuzzle() {
-      if (!state.puzzles.drawerUnlocked) {
+    // ==================== 신규 기믹 A: 고속 원심분리기 ====================
+    function inspectCentrifuge() {
+      SoundFX.click();
+      if (state.puzzles.centrifugeDone) {
         openModal(`
           <div class="text-center space-y-3">
-            <div class="text-4xl">🔒</div>
-            <h3 class="text-lg font-bold text-amber-300">피펫과 시약이 잠겨 있습니다</h3>
-            <p class="text-sm text-slate-300">먼저 실험대 왼쪽 아래의 <strong>시약 & 피펫 보관 서랍</strong>을 열어야 합니다.</p>
+            <div class="text-4xl">💾</div>
+            <h3 class="text-xl font-bold text-rose-400">원심분리 완료</h3>
+            <p class="text-sm text-slate-300">튜브 바닥에서 분리해낸 <strong>[원본 데이터 USB]</strong>를 이미 가방에 보관 중입니다.</p>
           </div>
         `);
         return;
       }
 
+      const hasTube = state.inventory.includes("suspiciousTube");
+      openModal(`
+        <div class="space-y-4 text-center">
+          <h3 class="text-xl font-black text-pink-300">🌀 고속 원심분리기 (Microcentrifuge)</h3>
+          <div class="py-4 flex justify-center">
+            <div id="rotor-visual" class="w-24 h-24 rounded-full border-4 border-dashed border-pink-400 flex items-center justify-center text-3xl bg-slate-950">
+              ⚙️
+            </div>
+          </div>
+          <p class="text-sm text-slate-300">
+            ${hasTube
+              ? "가방에 있는 <strong>수상한 원심튜브</strong>를 로터에 장착해 10,000 RPM으로 회전시킬 수 있습니다."
+              : "현재 회전시킬 샘플 튜브가 없습니다. 먼저 잠긴 서랍을 열어 보세요."}
+          </p>
+          ${hasTube ? `
+            <button id="spin-btn" onclick="runCentrifuge()" class="w-full py-3 rounded-xl bg-pink-500 hover:bg-pink-400 text-slate-950 font-black">
+              🧪 수상한 튜브 넣고 가동 (10,000 RPM)
+            </button>
+          ` : ''}
+        </div>
+      `);
+    }
+
+    function runCentrifuge() {
+      const rotor = document.getElementById("rotor-visual");
+      const btn = document.getElementById("spin-btn");
+      if (btn) btn.disabled = true;
+      SoundFX.centrifuge();
+      if (rotor) rotor.classList.add("animate-centrifuge");
+
+      setTimeout(() => {
+        state.puzzles.centrifugeDone = true;
+        addItem("rawUsb");
+        renderWall();
+        showToast("💾 [결정적 증거 ①: 원본 데이터 USB]를 획득했습니다!");
+        openModal(`
+          <div class="text-center space-y-4">
+            <div class="text-5xl">💾🚨</div>
+            <h3 class="text-xl font-black text-rose-400">방수 초소형 USB 분리 성공!</h3>
+            <p class="text-sm text-slate-300 bg-slate-950 p-4 rounded-2xl border border-rose-500/40 leading-relaxed">
+              탁한 용액 아래 가라앉아 있던 초소형 USB를 꺼냈습니다.<br/>
+              라벨에는 <strong class="text-rose-300">[2026_SCI_논문_실제원본_폐기용]</strong>이라고 적혀 있습니다!
+            </p>
+          </div>
+        `);
+      }, 1850);
+    }
+
+    // ==================== 신규 기믹 B: UV 손전등 + 화이트보드 & 피펫 조합 ====================
+    function inspectWhiteboard() {
+      SoundFX.click();
+      const hasUv = state.inventory.includes("uvLight");
+      openModal(`
+        <div class="space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-lg sm:text-xl font-black text-white">📌 교수님의 랩미팅 화이트보드</h3>
+            ${hasUv ? `
+              <button onclick="toggleUvOnBoard()" class="px-3 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold shadow">
+                🔦 ${state.uvLightActive ? 'UV 끄기' : 'UV 손전등 비추기'}
+              </button>
+            ` : ''}
+          </div>
+
+          <div class="${state.uvLightActive ? 'bg-indigo-950 text-purple-100 border-purple-400' : 'bg-slate-50 text-slate-900 border-cyan-400'} rounded-2xl p-5 space-y-4 border-2 transition-colors">
+            <div>
+              <span class="px-2 py-0.5 rounded bg-sky-500/20 text-sky-400 text-xs font-bold">MEMO 1 · 효소 발색 프로토콜</span>
+              ${state.uvLightActive
+                ? `<p class="text-sm font-bold mt-1 text-cyan-300">✨ [형광 필기] Buffer A: 500 µL / Enzyme B: 200 µL / Sub C: 50 µL → 정확한 비율로 섞으면 보안 시료함 코드 발색!</p>`
+                : `<p class="text-sm text-slate-400 italic mt-1">누군가 급히 지워버린 자국이 있다... 특수 형광 빛을 비추면 보일지도 모른다.</p>`
+              }
+            </div>
+            <hr class="border-slate-400/30"/>
+            <div>
+              <span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-400 text-xs font-bold">MEMO 2 · -80℃ 초저온 냉동고</span>
+              <p class="text-sm font-bold mt-1">냉동고 위 시약병 3개(Na - Cl - Fe)의 주기율표 원자번호 6자리</p>
+            </div>
+            <hr class="border-slate-400/30"/>
+            <div>
+              <span class="px-2 py-0.5 rounded bg-rose-500/20 text-rose-400 text-xs font-bold">MEMO 3 · 분석 PC & 출입문 PIN</span>
+              <p class="text-sm font-bold mt-1">PC 흡광도 그래프가 그리는 4자리 숫자가 PC 비밀폴더와 출입문의 공통 마스터 PIN이다.</p>
+            </div>
+          </div>
+        </div>
+      `);
+    }
+
+    function toggleUvOnBoard() {
+      SoundFX.unlock();
+      state.uvLightActive = !state.uvLightActive;
+      if (state.uvLightActive) {
+        state.puzzles.uvBoardRevealed = true;
+        showToast("🔦 UV 손전등으로 지워진 형광 비율(500 / 200 / 50 µL)을 발견했습니다!");
+      }
+      renderWall();
+      inspectWhiteboard();
+    }
+
+    function openPipettePuzzle() {
+      SoundFX.click();
       if (state.puzzles.reagentMixed) {
         openModal(`
           <div class="text-center space-y-4">
-            <div class="text-5xl">✨</div>
+            <div class="text-5xl">🧬</div>
             <h3 class="text-xl font-black text-emerald-400">발색 반응 완료!</h3>
-            <p class="text-sm text-slate-300">에메랄드빛으로 빛나는 튜브 라벨에 선명한 숫자가 떠올라 있습니다:</p>
+            <p class="text-sm text-slate-300">시약 튜브에서 떠오른 형광 숫자:</p>
             <div class="py-3 px-6 rounded-2xl bg-slate-950 border border-emerald-500/40 font-mono-lab text-3xl font-black text-cyan-300 tracking-widest">
               3 - 8 - 2
             </div>
@@ -717,8 +981,8 @@
 
       openModal(`
         <div class="space-y-4">
-          <h3 class="text-xl font-black text-cyan-300">🧪 마이크로피펫 시약 정밀 조합</h3>
-          <p class="text-xs sm:text-sm text-slate-300">남쪽 벽 <strong>교수님 화이트보드</strong>에 적힌 최적 비율대로 3가지 시약을 정확히 분주해 혼합하세요.</p>
+          <h3 class="text-xl font-black text-cyan-300">🧬 마이크로피펫 시약 정밀 조합</h3>
+          <p class="text-xs sm:text-sm text-slate-300">화이트보드의 숨겨진 형광 비율대로 3가지 시약을 정확히 분주해 혼합하세요.</p>
 
           <div class="space-y-3 bg-slate-950 p-4 rounded-2xl border border-slate-800">
             <div>
@@ -727,8 +991,7 @@
                 <span id="val-a" class="font-mono-lab text-white">100 µL</span>
               </div>
               <input id="range-a" type="range" min="0" max="1000" step="50" value="100"
-                oninput="document.getElementById('val-a').textContent = this.value + ' µL'"
-                class="w-full accent-sky-400" />
+                oninput="document.getElementById('val-a').textContent = this.value + ' µL'" class="w-full accent-sky-400" />
             </div>
 
             <div>
@@ -737,8 +1000,7 @@
                 <span id="val-b" class="font-mono-lab text-white">100 µL</span>
               </div>
               <input id="range-b" type="range" min="0" max="500" step="50" value="100"
-                oninput="document.getElementById('val-b').textContent = this.value + ' µL'"
-                class="w-full accent-purple-400" />
+                oninput="document.getElementById('val-b').textContent = this.value + ' µL'" class="w-full accent-purple-400" />
             </div>
 
             <div>
@@ -747,16 +1009,13 @@
                 <span id="val-c" class="font-mono-lab text-white">100 µL</span>
               </div>
               <input id="range-c" type="range" min="0" max="300" step="25" value="100"
-                oninput="document.getElementById('val-c').textContent = this.value + ' µL'"
-                class="w-full accent-amber-400" />
+                oninput="document.getElementById('val-c').textContent = this.value + ' µL'" class="w-full accent-amber-400" />
             </div>
           </div>
 
-          <div id="mix-result-box" class="text-center text-xs text-slate-400">
-            현재 용액 상태: 투명함 (반응 없음)
-          </div>
+          <div id="mix-result-box" class="text-center text-xs text-slate-400">현재 용액 상태: 투명함</div>
 
-          <button onclick="mixReagents()" class="w-full py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-emerald-500 text-slate-950 font-black shadow-lg">
+          <button onclick="mixReagents()" class="w-full py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-emerald-500 text-slate-950 font-black">
             피펫팅 후 볼텍싱(혼합)하기
           </button>
         </div>
@@ -770,47 +1029,47 @@
       const box = document.getElementById("mix-result-box");
 
       if (a === 500 && b === 200 && c === 50) {
+        SoundFX.unlock();
         state.puzzles.reagentMixed = true;
-        addItem("uvNote");
-        updateProgress();
+        addItem("uvCodeMemo");
         renderWall();
-        showToast("✨ 발색 반응 성공! 숨겨진 코드 [382]를 발견했습니다.");
+        showToast("✨ 발색 반응 성공! 냉동고 보안 시료함 코드 [382]를 얻었습니다.");
         openPipettePuzzle();
       } else {
-        box.innerHTML = `<span class="text-rose-400 font-bold">⚠️ 비율 불일치! 용액이 탁해졌습니다. 화이트보드의 A=500, B=200, C=50 비율을 확인하세요.</span>`;
-        box.classList.add("animate-shake");
-        setTimeout(() => box.classList.remove("animate-shake"), 400);
+        SoundFX.error();
+        box.innerHTML = `<span class="text-rose-400 font-bold">⚠️ 비율 불일치! UV 손전등으로 화이트보드의 숨겨진 비율을 먼저 확인하세요.</span>`;
       }
     }
 
-    // ==================== 퍼즐 3 & 4: 주기율표 & -80℃ 초저온 냉동고 ====================
+    // ==================== 동쪽 벽: 주기율표 & -80℃ 냉동고 (횡령 영수증 + 비상 출입카드) ====================
     function inspectPeriodicTable() {
-      addItem("periodicMemo");
+      SoundFX.click();
       openModal(`
         <div class="space-y-4">
           <h3 class="text-xl font-black text-cyan-300">⚛️ 연구실 벽면 원소 주기율표</h3>
-          <p class="text-xs sm:text-sm text-slate-300">냉동고 위에 놓인 3개의 시약병 라벨 원소 기호와 원자번호를 대조해 보세요.</p>
+          <p class="text-xs sm:text-sm text-slate-300">냉동고 위 시약병 순서(<strong>Na - Cl - Fe</strong>)에 해당하는 원자번호를 확인하세요.</p>
           <div class="grid grid-cols-3 sm:grid-cols-4 gap-2.5 font-mono-lab text-center">
-            <div class="p-3 rounded-xl bg-slate-950 border border-slate-700"><div class="text-xs text-slate-400">2</div><div class="text-lg font-bold text-white">He</div><div class="text-[10px] text-slate-400">헬륨</div></div>
-            <div class="p-3 rounded-xl bg-slate-950 border border-slate-700"><div class="text-xs text-slate-400">3</div><div class="text-lg font-bold text-white">Li</div><div class="text-[10px] text-slate-400">리튬</div></div>
-            <div class="p-3 rounded-xl bg-slate-950 border border-slate-700"><div class="text-xs text-slate-400">8</div><div class="text-lg font-bold text-white">O</div><div class="text-[10px] text-slate-400">산소</div></div>
-            <div class="p-3 rounded-xl bg-amber-500/15 border border-amber-400"><div class="text-xs text-amber-300 font-bold">11</div><div class="text-lg font-black text-white">Na</div><div class="text-[10px] text-amber-200">나트륨</div></div>
-            <div class="p-3 rounded-xl bg-amber-500/15 border border-amber-400"><div class="text-xs text-amber-300 font-bold">17</div><div class="text-lg font-black text-white">Cl</div><div class="text-[10px] text-amber-200">염소</div></div>
-            <div class="p-3 rounded-xl bg-slate-950 border border-slate-700"><div class="text-xs text-slate-400">19</div><div class="text-lg font-bold text-white">K</div><div class="text-[10px] text-slate-400">칼륨</div></div>
-            <div class="p-3 rounded-xl bg-amber-500/15 border border-amber-400"><div class="text-xs text-amber-300 font-bold">26</div><div class="text-lg font-black text-white">Fe</div><div class="text-[10px] text-amber-200">철</div></div>
-            <div class="p-3 rounded-xl bg-slate-950 border border-slate-700"><div class="text-xs text-slate-400">29</div><div class="text-lg font-bold text-white">Cu</div><div class="text-[10px] text-slate-400">구리</div></div>
+            <div class="p-3 rounded-xl bg-slate-950 border border-slate-700"><div class="text-xs text-slate-400">2</div><div class="text-lg font-bold text-white">He</div></div>
+            <div class="p-3 rounded-xl bg-slate-950 border border-slate-700"><div class="text-xs text-slate-400">8</div><div class="text-lg font-bold text-white">O</div></div>
+            <div class="p-3 rounded-xl bg-amber-500/15 border border-amber-400"><div class="text-xs text-amber-300 font-bold">11</div><div class="text-lg font-black text-white">Na</div></div>
+            <div class="p-3 rounded-xl bg-amber-500/15 border border-amber-400"><div class="text-xs text-amber-300 font-bold">17</div><div class="text-lg font-black text-white">Cl</div></div>
+            <div class="p-3 rounded-xl bg-slate-950 border border-slate-700"><div class="text-xs text-slate-400">19</div><div class="text-lg font-bold text-white">K</div></div>
+            <div class="p-3 rounded-xl bg-slate-950 border border-slate-700"><div class="text-xs text-slate-400">20</div><div class="text-lg font-bold text-white">Ca</div></div>
+            <div class="p-3 rounded-xl bg-amber-500/15 border border-amber-400"><div class="text-xs text-amber-300 font-bold">26</div><div class="text-lg font-black text-white">Fe</div></div>
+            <div class="p-3 rounded-xl bg-slate-950 border border-slate-700"><div class="text-xs text-slate-400">29</div><div class="text-lg font-bold text-white">Cu</div></div>
           </div>
         </div>
       `);
     }
 
     function inspectFreezer() {
+      SoundFX.click();
       if (!state.puzzles.freezerOpened) {
         openModal(`
           <div class="space-y-4">
-            <h3 class="text-xl font-black text-cyan-300">❄️ -80℃ 초저온 냉동고 (Deep Freezer)</h3>
-            <p class="text-sm text-slate-300">냉동고 위에 시약병 3개가 나란히 놓여 있습니다: <span class="font-mono-lab font-bold text-amber-300">[ Na ] - [ Cl ] - [ Fe ]</span></p>
-            <p class="text-xs text-slate-400">각 원소의 주기율표 원자번호(2자리씩 총 6자리)를 이어서 입력하세요.</p>
+            <h3 class="text-xl font-black text-cyan-300">❄️ -80℃ 초저온 냉동고</h3>
+            <p class="text-sm text-slate-300">냉동고 위 시약병 순서: <span class="font-mono-lab font-bold text-amber-300">[ Na ] - [ Cl ] - [ Fe ]</span></p>
+            <p class="text-xs text-slate-400">각 원소의 원자번호 2자리씩 총 6자리를 입력하세요.</p>
             <div class="flex justify-center my-3">
               <input id="freezer-code-input" type="text" maxlength="6" placeholder="000000"
                 class="w-48 text-center font-mono-lab text-2xl font-bold tracking-widest py-3 rounded-xl bg-slate-950 border border-slate-700 text-cyan-300 focus:outline-none focus:border-cyan-400" />
@@ -823,139 +1082,159 @@
         return;
       }
 
-      // 냉동고가 열린 상태 -> 내부 시료함(3자리 코드 382)
-      if (!state.puzzles.sampleBoxOpened) {
-        openModal(`
-          <div class="space-y-4">
-            <h3 class="text-xl font-black text-emerald-400">🧊 냉동고 내부: 특수 보안 시료함</h3>
-            <p class="text-sm text-slate-300">냉동고 안쪽에 하얀 성에가 낀 <strong>보안 시료함</strong>이 있습니다. 3자리 다이얼 잠금장치가 붙어 있습니다.</p>
-            <p class="text-xs text-cyan-300">힌트: 시약 혼합 발색 실험에서 나타난 3자리 숫자를 입력하세요.</p>
-            <div class="flex justify-center my-3">
-              <input id="sample-box-input" type="text" maxlength="3" placeholder="000"
-                class="w-36 text-center font-mono-lab text-2xl font-bold tracking-widest py-3 rounded-xl bg-slate-950 border border-slate-700 text-emerald-300 focus:outline-none focus:border-emerald-400" />
+      // 냉동고 내부 뷰: ① 고가 항체 빈 상자 (횡령 영수증) + ② 보안 시료함 (비상 출입카드)
+      openModal(`
+        <div class="space-y-4">
+          <h3 class="text-xl font-black text-cyan-300">🧊 -80℃ 초저온 냉동고 내부</h3>
+          <p class="text-xs sm:text-sm text-slate-300">차가운 냉기 속 두 개의 보관 칸이 보입니다.</p>
+
+          <!-- 칸 1: 고가 항체 보관 칸 (비리 증거 2) -->
+          <div class="p-4 rounded-2xl bg-slate-950 border ${state.puzzles.receiptFound ? 'border-rose-500/60' : 'border-slate-700'} space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-sm text-amber-300">📦 1번 선반: 고가 단일클론 항체 박스</span>
+              <span class="text-xs text-slate-400">시가 3,200만 원 상당</span>
             </div>
-            <button onclick="checkSampleBoxCode()" class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black">
-              보안 시료함 열기
-            </button>
+            ${state.puzzles.receiptFound
+              ? `<p class="text-xs text-rose-300">✅ 상자는 텅 비어 있었고, 바닥에서 <strong>[유령업체 횡령 영수증]</strong>을 회수했습니다.</p>`
+              : `<button onclick="findEmbezzlementReceipt()" class="w-full py-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-200 font-bold text-xs">
+                  🔍 이상하게 가벼운 항체 상자 열어보기
+                </button>`
+            }
           </div>
-        `);
-      } else {
-        openModal(`
-          <div class="text-center space-y-3">
-            <div class="text-4xl">💳</div>
-            <h3 class="text-xl font-bold text-emerald-400">비상 출입카드 확보 완료!</h3>
-            <p class="text-sm text-slate-300">시료함에서 꺼낸 <strong>비상 출입카드</strong>를 가지고 서쪽 벽 출입문으로 이동하세요.</p>
+
+          <!-- 칸 2: 보안 시료함 (비상 출입카드) -->
+          <div class="p-4 rounded-2xl bg-slate-950 border ${state.puzzles.sampleBoxOpened ? 'border-emerald-500/60' : 'border-slate-700'} space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-sm text-cyan-300">🔐 2번 선반: 특수 보안 시료함</span>
+              <span class="text-xs text-slate-400">3자리 다이얼 잠금</span>
+            </div>
+            ${state.puzzles.sampleBoxOpened
+              ? `<p class="text-xs text-emerald-300">✅ 시료함에서 <strong>[비상 출입카드]</strong>를 획득했습니다.</p>`
+              : `
+                <div class="flex gap-2 pt-1">
+                  <input id="sample-box-input" type="text" maxlength="3" placeholder="3자리"
+                    class="w-28 text-center font-mono-lab text-lg font-bold tracking-widest py-2 rounded-xl bg-slate-900 border border-slate-700 text-emerald-300" />
+                  <button onclick="checkSampleBoxCode()" class="flex-1 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs sm:text-sm">
+                    시료함 열기
+                  </button>
+                </div>
+              `
+            }
           </div>
-        `);
-      }
+        </div>
+      `);
     }
 
     function checkFreezerCode() {
       const input = document.getElementById("freezer-code-input");
       if (input.value.trim() === "111726") {
+        SoundFX.unlock();
         state.puzzles.freezerOpened = true;
-        updateProgress();
         renderWall();
-        showToast("❄️ -80℃ 초저온 냉동고 잠금이 해제되었습니다!");
+        showToast("❄️ -80℃ 초저온 냉동고 문이 열렸습니다!");
         inspectFreezer();
       } else {
+        SoundFX.error();
         input.classList.add("animate-shake", "border-rose-500");
         setTimeout(() => input.classList.remove("animate-shake", "border-rose-500"), 400);
         showToast("❌ 코드가 맞지 않습니다. Na(11), Cl(17), Fe(26) 순서대로 입력하세요.");
       }
     }
 
+    function findEmbezzlementReceipt() {
+      SoundFX.unlock();
+      state.puzzles.receiptFound = true;
+      addItem("receipt");
+      showToast("📄 [결정적 증거 ②: 유령업체 횡령 영수증]을 발견했습니다!");
+      inspectFreezer();
+    }
+
     function checkSampleBoxCode() {
       const input = document.getElementById("sample-box-input");
       if (input.value.trim() === "382") {
+        SoundFX.unlock();
         state.puzzles.sampleBoxOpened = true;
         addItem("keycard");
-        updateProgress();
-        showToast("💳 보안 시료함 해제! [비상 출입카드]를 획득했습니다!");
+        showToast("💳 보안 시료함 해제! [비상 출입카드]를 획득했습니다.");
         inspectFreezer();
       } else {
+        SoundFX.error();
         input.classList.add("animate-shake", "border-rose-500");
         setTimeout(() => input.classList.remove("animate-shake", "border-rose-500"), 400);
-        showToast("❌ 다이얼 번호가 틀립니다. 북쪽 실험대에서 발색 시약을 먼저 조합해 보세요.");
+        showToast("❌ 번호가 틀립니다. 북쪽 실험대에서 피펫 시약 비율을 맞춰 발색 코드를 확인하세요.");
       }
     }
 
-    // ==================== 퍼즐 5: 교수님 화이트보드 & 분석 PC 그래프 ====================
-    function inspectWhiteboard() {
-      openModal(`
-        <div class="space-y-4">
-          <h3 class="text-xl font-black text-white">📌 교수님의 금요일 랩미팅 화이트보드</h3>
-          <div class="bg-slate-50 text-slate-900 rounded-2xl p-5 space-y-4 border-2 border-cyan-400">
-            <div>
-              <span class="px-2 py-0.5 rounded bg-sky-100 text-sky-800 text-xs font-bold">MEMO 1 · 시약 발색 프로토콜</span>
-              <p class="text-sm font-bold mt-1">Buffer A: <span class="text-sky-600">500 µL</span> + Enzyme B: <span class="text-purple-600">200 µL</span> + Substrate C: <span class="text-amber-600">50 µL</span></p>
-              <p class="text-xs text-slate-500">→ 정확한 비율로 섞으면 라벨에 UV 코드가 발색됨.</p>
-            </div>
-            <hr class="border-slate-200"/>
-            <div>
-              <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 text-xs font-bold">MEMO 2 · 초저온 냉동고 보안</span>
-              <p class="text-sm font-bold mt-1">냉동고 위 시약병 순서(Na - Cl - Fe)의 <span class="text-amber-700">주기율표 원자번호</span> 6자리</p>
-            </div>
-            <hr class="border-slate-200"/>
-            <div>
-              <span class="px-2 py-0.5 rounded bg-rose-100 text-rose-800 text-xs font-bold">MEMO 3 · 출입문 마스터 오버라이드</span>
-              <p class="text-sm font-bold mt-1">비상 출입카드 태그 후, 분석 PC 흡광도 그래프가 그리는 <span class="text-rose-600">4자리 숫자</span> 입력!</p>
-            </div>
-          </div>
-        </div>
-      `);
-    }
-
-    let gridOverlayOn = false;
+    // ==================== 남쪽 벽: 분석 PC 그래프 (7429) & 비리 폴더 폭로 ====================
     function inspectMonitor() {
-      state.puzzles.monitorDecoded = true;
-      updateProgress();
-      gridOverlayOn = false;
+      SoundFX.click();
+      if (state.puzzles.pcCracked) {
+        openModal(`
+          <div class="space-y-4">
+            <div class="inline-block px-3 py-1 rounded-full bg-rose-500/20 border border-rose-500 text-rose-300 text-xs font-bold">
+              🚨 CONFIDENTIAL · _진짜최종_수정본_v12.xlsx
+            </div>
+            <h3 class="text-xl font-black text-rose-400">SCI 투고 논문 데이터 조작 내역</h3>
+            <div class="bg-slate-950 border border-rose-500/40 rounded-2xl p-4 space-y-2 text-xs sm:text-sm text-slate-300 leading-relaxed">
+              <p>• <strong>실제 실험 결과:</strong> P-value = 0.68 (통계적 유의성 전혀 없음, 가설 기각)</p>
+              <p>• <strong>조작된 투고 그래프:</strong> 포토샵과 엑셀 수식 변조로 P-value &lt; 0.001로 둔갑시킴</p>
+              <p>• <strong>작성자 로그:</strong> 하선배 &amp; 지도교수 공동 승인 · <span class="text-amber-300">원격 서버 초기화 타이머 작동 중!</span></p>
+            </div>
+            <div class="p-3 rounded-xl bg-cyan-950/50 border border-cyan-500/30 text-xs text-cyan-200">
+              💡 출입문 마스터 PIN 역시 이 그래프의 숫자인 <strong>[ 7429 ]</strong>입니다.
+            </div>
+            <button onclick="closeModal(); triggerEnding('accomplice');" class="w-full py-3 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-black text-sm shadow-lg">
+              😈 [하선배 제안 수락] 서버 데이터 영구 초기화 승인하고 공범 되기
+            </button>
+          </div>
+        `);
+        return;
+      }
+
       openModal(`
         <div class="space-y-4">
-          <div class="flex items-center justify-between">
-            <h3 class="text-lg sm:text-xl font-black text-cyan-300">📊 분광광도계(Spectrophotometer) 데이터</h3>
-          </div>
-          <p class="text-xs sm:text-sm text-slate-300">4개의 샘플 피크 곡선이 기묘하게 숫자 모양을 이루고 있습니다. 아래 보조선을 켜서 4자리 숫자를 읽어보세요.</p>
+          <h3 class="text-lg sm:text-xl font-black text-cyan-300">📊 분광광도계(Spectrophotometer) 분석 PC</h3>
+          <p class="text-xs sm:text-sm text-slate-300">4개의 흡광도 피크 곡선이 4자리 숫자를 나타냅니다. 아래에 숫자를 입력해 잠긴 논문 폴더를 여세요.</p>
 
           <div class="bg-slate-950 border border-slate-700 rounded-2xl p-3">
-            <svg id="graph-svg" viewBox="0 0 440 160" class="w-full h-auto">
-              <!-- 보조선 레이어 -->
-              <g id="graph-grid" opacity="0.12">
-                <line x1="20" y1="30" x2="420" y2="30" stroke="#94a3b8" stroke-dasharray="4 4"/>
-                <line x1="20" y1="80" x2="420" y2="80" stroke="#94a3b8" stroke-dasharray="4 4"/>
-                <line x1="20" y1="130" x2="420" y2="130" stroke="#94a3b8" stroke-dasharray="4 4"/>
-              </g>
-              <!-- 숫자 7 -->
-              <polyline points="40,32 95,32 62,130" fill="none" stroke="#22d3ee" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
-              <!-- 숫자 4 -->
-              <polyline points="175,32 135,92 195,92" fill="none" stroke="#34d399" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
-              <line x1="178" y1="32" x2="178" y2="130" stroke="#34d399" stroke-width="6" stroke-linecap="round"/>
-              <!-- 숫자 2 -->
-              <path d="M 235 48 C 235 25, 290 25, 290 52 C 290 80, 235 105, 235 130 L 295 130" fill="none" stroke="#fbbf24" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
-              <!-- 숫자 9 -->
-              <path d="M 390 60 C 390 82, 335 82, 335 58 C 335 30, 390 30, 390 60 L 390 105 C 390 132, 345 132, 338 118" fill="none" stroke="#f472b6" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+            <svg viewBox="0 0 440 155" class="w-full h-auto">
+              <polyline points="40,30 95,30 62,125" fill="none" stroke="#22d3ee" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+              <polyline points="175,30 135,90 195,90" fill="none" stroke="#34d399" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+              <line x1="178" y1="30" x2="178" y2="125" stroke="#34d399" stroke-width="6" stroke-linecap="round"/>
+              <path d="M 235 46 C 235 23, 290 23, 290 50 C 290 78, 235 103, 235 125 L 295 125" fill="none" stroke="#fbbf24" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M 390 58 C 390 80, 335 80, 335 56 C 335 28, 390 28, 390 58 L 390 103 C 390 128, 345 128, 338 115" fill="none" stroke="#f472b6" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
           </div>
 
-          <button onclick="toggleGraphGrid()" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-cyan-500/40 text-cyan-300 font-bold text-sm">
-            🎛️ 피크 임계값 보조선 강조하기 (가독성 모드)
-          </button>
+          <div class="flex gap-2">
+            <input id="pc-pin-input" type="text" maxlength="4" placeholder="4자리 PIN"
+              class="w-36 text-center font-mono-lab text-xl font-bold tracking-widest py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-cyan-300" />
+            <button onclick="checkPcPin()" class="flex-1 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-black">
+              비밀 폴더 잠금 해제
+            </button>
+          </div>
         </div>
       `);
     }
 
-    function toggleGraphGrid() {
-      gridOverlayOn = !gridOverlayOn;
-      const grid = document.getElementById("graph-grid");
-      if (grid) {
-        grid.setAttribute("opacity", gridOverlayOn ? "0.65" : "0.12");
+    function checkPcPin() {
+      const input = document.getElementById("pc-pin-input");
+      if (input.value.trim() === "7429") {
+        state.puzzles.pcCracked = true;
+        renderWall();
+        triggerPhase2();
+        inspectMonitor();
+      } else {
+        SoundFX.error();
+        input.classList.add("animate-shake", "border-rose-500");
+        setTimeout(() => input.classList.remove("animate-shake", "border-rose-500"), 400);
+        showToast("❌ PIN이 일치하지 않습니다. 그래프의 4개 피크 모양(7-4-2-9)을 읽어보세요.");
       }
-      showToast("💡 그래프 곡선이 [ 7 - 4 - 2 - 9 ]를 나타내고 있습니다!");
     }
 
-    // ==================== 서쪽 벽: 출입문 도어락 & 경비실 인터폰 & 밤샘 PCR ====================
+    // ==================== 서쪽 벽: 출입문 & 경비실 인터폰 ====================
     function inspectDoorLock() {
+      SoundFX.click();
       const hasCard = state.inventory.includes("keycard");
       openModal(`
         <div class="space-y-4">
@@ -974,7 +1253,7 @@
           </div>
 
           <button onclick="attemptEscape()" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-cyan-500 to-emerald-500 hover:from-cyan-400 hover:to-emerald-400 text-slate-950 font-black text-base shadow-lg">
-            출입문 잠금 해제 및 탈출!
+            출입문 열고 연구실 탈출하기!
           </button>
         </div>
       `);
@@ -985,70 +1264,61 @@
       const pinInput = document.getElementById("door-pin-input");
 
       if (!hasCard) {
-        showToast("❌ 비상 출입카드가 없습니다! -80℃ 냉동고 속 시료함을 먼저 열어주세요.");
+        SoundFX.error();
+        showToast("❌ 비상 출입카드가 없습니다! -80℃ 냉동고 속 보안 시료함을 먼저 여세요.");
         return;
       }
 
       if (pinInput.value.trim() === "7429") {
         closeModal();
-        triggerEnding(1);
+        const hasUsb = state.inventory.includes("rawUsb");
+        const hasReceipt = state.inventory.includes("receipt");
+        if (hasUsb && hasReceipt) {
+          triggerEnding("true_justice");
+        } else {
+          triggerEnding("bad_scapegoat");
+        }
       } else {
+        SoundFX.error();
         pinInput.classList.add("animate-shake", "border-rose-500");
         setTimeout(() => pinInput.classList.remove("animate-shake", "border-rose-500"), 400);
-        showToast("❌ 마스터 PIN이 틀렸습니다. 남쪽 벽 PC 모니터 그래프의 4자리 숫자를 확인하세요.");
+        showToast("❌ 마스터 PIN이 틀렸습니다. 남쪽 벽 PC 그래프의 4자리 숫자를 입력하세요.");
       }
     }
 
     function inspectIntercom() {
+      SoundFX.click();
       openModal(`
         <div class="space-y-4 text-center">
           <div class="text-4xl">📞</div>
           <h3 class="text-xl font-black text-rose-400">당직 경비실 비상 호출</h3>
           <p class="text-sm text-slate-300 leading-relaxed">
-            경비실로 연결하면 당직 경비 아저씨가 마스터키로 문을 열어주실 수 있습니다.<br/>
-            <span class="text-amber-300 font-semibold">단, 야간 보안규정 위반 사유서(시말서)를 작성해야 합니다!</span>
+            당직 경비 아저씨를 호출하면 즉시 문을 열어주실 수 있습니다.<br/>
+            <span class="text-amber-300 font-semibold">단, 야간 무단 잔류 사유서(시말서)를 작성하고 바로 귀가하게 됩니다.</span>
           </p>
           <div class="flex flex-col sm:flex-row gap-2 pt-2">
             <button onclick="closeModal()" class="flex-1 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-sm">
-              조금 더 퍼즐을 풀어본다
+              조금 더 조사해 본다
             </button>
-            <button onclick="closeModal(); triggerEnding(2);" class="flex-1 py-3 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-sm">
-              경비 아저씨 호출하기 (엔딩 2)
+            <button onclick="closeModal(); triggerEnding('security');" class="flex-1 py-3 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-sm">
+              경비 아저씨 호출하기 (번외 엔딩)
             </button>
           </div>
         </div>
       `);
     }
 
-    function inspectPCRMachine() {
-      openModal(`
-        <div class="space-y-4 text-center">
-          <div class="text-4xl">🧬</div>
-          <h3 class="text-xl font-black text-cyan-300">Thermal Cycler (PCR 장비) & 믹스커피</h3>
-          <p class="text-sm text-slate-300 leading-relaxed">
-            따뜻한 믹스커피 한 잔과 막 세팅이 끝난 PCR 장비가 유혹합니다.<br/>
-            "어차피 막차도 끊겨가는데... 월요일 랩미팅 데이터나 미리 돌려버릴까?"
-          </p>
-          <div class="flex flex-col sm:flex-row gap-2 pt-2">
-            <button onclick="closeModal()" class="flex-1 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-sm">
-              정신 차리고 탈출한다
-            </button>
-            <button onclick="closeModal(); triggerEnding(3);" class="flex-1 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm">
-              탈출 포기하고 밤샘 실험하기 (엔딩 3)
-            </button>
-          </div>
-        </div>
-      `);
-    }
-
-    // ==================== 하선배 카톡 힌트 시스템 ====================
+    // ==================== 하선배 카톡 모달 & 상황별 힌트 ====================
     function openKakaoModal() {
+      SoundFX.click();
+      document.getElementById("kakao-unread").classList.add("hidden");
       document.getElementById("kakao-modal").classList.remove("hidden");
       const box = document.getElementById("kakao-messages");
       box.scrollTop = box.scrollHeight;
     }
 
     function closeKakaoModal() {
+      SoundFX.click();
       document.getElementById("kakao-modal").classList.add("hidden");
     }
 
@@ -1056,40 +1326,46 @@
       if (!state.puzzles.drawerUnlocked) {
         return {
           q: "선배님 저 실험노트 봤는데 시약 서랍 비번이 뭐예요ㅠㅠ",
-          a: "아 그거 내 실험노트에 매주 화요일 날짜 적어놨잖아~ 11/04, 11/11 다음 주 화요일이면 며칠이겠어? 4자리로 눌러봐! (1118)"
+          a: "내 노트에 매주 화요일 날짜 적어놨잖아~ 11/04, 11/11 다음 주 화요일이면 며칠이겠어? 4자리로 눌러봐. (1118)"
+        };
+      }
+      if (!state.puzzles.uvBoardRevealed) {
+        return {
+          q: "서랍에서 UV 손전등이랑 튜브를 꺼냈는데 어디에 쓰나요?",
+          a: "화이트보드에 누가 지운 형광 필기가 있을 텐데? UV 손전등으로 비춰보고, 수상한 튜브는 원심분리기에 돌리지 마... 그냥 둬."
         };
       }
       if (!state.puzzles.reagentMixed) {
         return {
-          q: "피펫이랑 시약은 꺼냈는데 비율을 얼만큼씩 섞어야 색이 변해요?",
-          a: "남쪽 벽 화이트보드에 교수님이 써놓으셨을 텐데! Buffer A 500, Enzyme B 200, Substrate C 50 µL 정확히 맞춰서 섞어봐~"
+          q: "피펫으로 시약 비율을 어떻게 맞춰야 발색이 일어나요?",
+          a: "UV로 본 비율대로 Buffer A 500, Enzyme B 200, Substrate C 50 µL 맞춰서 섞어봐. (382)"
         };
       }
       if (!state.puzzles.freezerOpened) {
         return {
-          q: "-80도 냉동고 비밀번호 6자리는 어떻게 구해요?!",
-          a: "냉동고 위에 시약병 3개 있지? Na, Cl, Fe! 동쪽 벽 주기율표에서 각각 원자번호 2자리씩 찾아서 이어 붙여봐! (11-17-26)"
+          q: "-80도 냉동고 비밀번호 6자리는 어떻게 구하죠?",
+          a: "냉동고 위 시약병 Na, Cl, Fe의 주기율표 원자번호 2자리씩 이어 붙여. (111726) 근데 안쪽은 굳이 뒤지지 마라."
         };
       }
       if (!state.puzzles.sampleBoxOpened) {
         return {
-          q: "냉동고 열었는데 안에 또 3자리 잠금 시료함이 있어요!",
-          a: "아까 피펫으로 시약 비율 맞췄을 때 튜브 라벨에 뜬 형광 숫자 3자리 기억나? 그거야! (382)"
+          q: "냉동고 안에 3자리 잠금 시료함이 있어요!",
+          a: "피펫 시약 발색 실험에서 나온 3자리 숫자 입력하면 열려. (382)"
         };
       }
       return {
-        q: "비상 출입카드 찾았어요! 이제 문만 열면 되는데 마스터 PIN 4자리는 어디 있죠?",
-        a: "거의 다 왔네! 남쪽 벽 분석 PC 모니터 켜봐. 흡광도 그래프 피크 모양 자체가 4자리 숫자로 읽혀! (7429) 얼른 찍고 퇴근해라~"
+        q: "출입문 마스터 PIN 4자리는 어디서 찾나요?",
+        a: "남쪽 분석 PC 흡광도 그래프 모양 자체가 4자리 숫자야. (7429) ...그나저나 PC 비밀폴더는 절대 건드리지 마."
       };
     }
 
     function requestHint() {
+      SoundFX.kakao();
       state.hintsUsed++;
       document.getElementById("hint-badge").textContent = `힌트 ${state.hintsUsed}`;
 
       const hint = getContextualHint();
       const box = document.getElementById("kakao-messages");
-
       box.innerHTML += `
         <div class="flex justify-end">
           <div class="bg-[#FEE500] text-slate-900 rounded-2xl rounded-tr-none px-3.5 py-2.5 shadow-sm max-w-[80%]">
@@ -1098,7 +1374,7 @@
         </div>
         <div class="flex items-start gap-2">
           <div class="w-8 h-8 rounded-xl bg-slate-800 text-amber-300 flex items-center justify-center font-bold text-xs shrink-0">하</div>
-          <div class="bg-white text-slate-900 rounded-2xl rounded-tl-none px-3.5 py-2.5 shadow-sm max-w-[80%]">
+          <div class="bg-white text-slate-900 rounded-2xl rounded-tl-none px-3.5 py-2.5 shadow-sm max-w-[82%]">
             ${hint.a}
           </div>
         </div>
@@ -1106,51 +1382,83 @@
       box.scrollTop = box.scrollHeight;
     }
 
-    // ==================== 멀티 엔딩 & 성적표 ====================
-    function triggerEnding(endingType) {
+    // ==================== 4가지 멀티 엔딩 & 성적표 ====================
+    function triggerEnding(type) {
+      if (state.ended) return;
       state.ended = true;
       clearInterval(state.timerInterval);
+      if (state.phase2Interval) clearInterval(state.phase2Interval);
+      SoundFX.unlock();
+
+      const hasUsb = state.inventory.includes("rawUsb");
+      const hasReceipt = state.inventory.includes("receipt");
 
       const endings = {
-        1: {
-          badge: "ENDING 01 · TRUE ESCAPE",
-          icon: "🎉🏃‍♂️💨",
-          title: "탈출 성공! (정상 퇴근 엔딩)",
+        true_justice: {
+          badge: "ENDING 01 · TRUE ENDING (정의구현)",
+          icon: "🏆⚖️💾",
+          title: "진엔딩: 연구윤리위원회 공익제보",
           color: "text-emerald-400",
-          story: "비상 출입카드를 태그하고 마스터 PIN [7429]를 입력하자 경쾌한 전자음과 함께 자동문이 열렸다! 차가운 금요일 밤공기가 이렇게 상쾌할 줄이야. 당신은 무사히 막차를 타고 집으로 향했다."
+          grade: state.hintsUsed === 0 ? "S+ 진실의 추적자" : "S 정의로운 내부고발자",
+          story: "서버 초기화가 완료되기 직전, 당신은 [원본 데이터 USB]와 [유령업체 횡령 영수증]을 모두 품에 안고 연구실을 탈출했다! 다음 날 대학 연구윤리위원회와 연구재단에 증거를 제출했고, 조작된 SCI 논문은 투고 직전 철회되었다. 당신은 학계의 양심을 지킨 전설의 학부연구생으로 남았다."
         },
-        2: {
-          badge: "ENDING 02 · SECURITY RESCUE",
-          icon: "👮‍♂️📝",
-          title: "경비 아저씨에게 구조됨 (시말서 엔딩)",
+        accomplice: {
+          badge: "ENDING 02 · CORRUPTED ENDING (타락)",
+          icon: "😈📑🖋️",
+          title: "타락 엔딩: SCI 논문 공동 2저자",
+          color: "text-rose-400",
+          grade: "A- 영혼을 판 대학원생",
+          story: "당신은 떨리는 손으로 서버 원본 데이터 영구 초기화를 승인했다. 모든 조작의 흔적이 연기와 함께 사라졌고, 다음 달 세계적 학술지에 당신의 이름이 '공동 2저자'로 실렸다. 다만 밤마다 연구실 냉동고의 텅 빈 항체 상자가 꿈에 나올 뿐이다."
+        },
+        bad_scapegoat: {
+          badge: "ENDING 03 · BAD ENDING (희생양)",
+          icon: "💀📉⛓️",
+          title: "배드엔딩: 조작 논문 독박 쓰기",
           color: "text-amber-400",
-          story: "인터폰을 통해 당직 경비 아저씨가 달려와 문을 열어주셨다. '학생, 이 밤까지 열정적인 건 좋은데 사유서 한 장은 쓰고 가야지~' 월요일 교수님께 제출할 경위서 한 장을 손에 쥐고 씁쓸하게 퇴근했다."
+          grade: "C 억울한 희생양",
+          story: "결정적 증거(원본 USB & 횡령 영수증)를 모두 챙기지 못한 채 빈손으로 탈출한 당신. 월요일 아침, 교수님과 하선배는 모든 데이터 조작의 책임을 '금요일 밤늦게까지 혼자 랩실에 남아 있던 학부연구생'에게 뒤집어씌웠다. 반박할 증거는 이미 서버에서 삭제된 뒤였다."
         },
-        3: {
-          badge: "ENDING 03 · LAB GHOST",
-          icon: "🧬☕️🌅",
-          title: "탈출 포기하고 밤새 실험해버림 (노벨상 꿈나무 엔딩)",
-          color: "text-cyan-400",
-          story: "탈출을 포기하고 믹스커피를 마시며 PCR을 돌린 당신. 놀랍게도 밤새 돌린 샘플에서 완벽한 밴드가 떴다! 토요일 아침 해가 뜰 무렵, 당신은 이미 정식 대학원생의 눈빛을 갖게 되었다."
+        bad_timeout: {
+          badge: "ENDING 03-B · TIME OVER",
+          icon: "⏳💥🔒",
+          title: "배드엔딩: 서버 초기화 완료 & 증거 인멸",
+          color: "text-rose-500",
+          grade: "D 시간 초과",
+          story: "제한 시간 5분이 모두 지나 원격 서버의 원본 데이터가 완전히 포맷되었다. 비리를 입증할 길이 사라진 채 월요일 아침을 맞이하게 되었다."
+        },
+        security: {
+          badge: "ENDING 04 · EXTRA ENDING (조기 퇴근)",
+          icon: "👮‍♂️📝🏠",
+          title: "번외 엔딩: 경비 아저씨 호출 (시말서 엔딩)",
+          color: "text-cyan-300",
+          grade: "B 평화주의자",
+          story: "위험한 낌새를 눈치채고 미련 없이 경비실 인터폰을 누른 당신! 당직 경비 아저씨 덕분에 안전하게 귀가했지만, 월요일 아침 5장짜리 야간 보안규정 위반 사유서를 제출해야 했다. 그래도 몸과 마음이 무사하니 다행일까?"
         }
       };
 
-      const info = endings[endingType];
-      const grade = calculateGrade(endingType, state.seconds, state.hintsUsed);
-
+      const info = endings[type];
       document.getElementById("ending-card").innerHTML = `
         <div class="inline-block px-3 py-1 rounded-full bg-slate-800 border border-slate-700 text-xs font-mono-lab font-bold text-cyan-300 mb-3">
           ${info.badge}
         </div>
         <div class="text-5xl mb-3">${info.icon}</div>
         <h2 class="text-2xl sm:text-3xl font-black ${info.color} mb-4">${info.title}</h2>
-        <p class="text-sm sm:text-base text-slate-300 bg-slate-950/80 border border-slate-800 rounded-2xl p-4 sm:p-5 leading-relaxed mb-6">
+        <p class="text-sm sm:text-base text-slate-300 bg-slate-950/85 border border-slate-800 rounded-2xl p-4 sm:p-5 leading-relaxed mb-5 text-left">
           ${info.story}
         </p>
 
+        <div class="flex justify-center gap-2 mb-5 text-xs">
+          <span class="px-3 py-1 rounded-full border ${hasUsb ? 'bg-emerald-500/20 border-emerald-500 text-emerald-300' : 'bg-slate-900 border-slate-700 text-slate-500'}">
+            💾 원본 데이터 USB ${hasUsb ? '확보' : '미확보'}
+          </span>
+          <span class="px-3 py-1 rounded-full border ${hasReceipt ? 'bg-emerald-500/20 border-emerald-500 text-emerald-300' : 'bg-slate-900 border-slate-700 text-slate-500'}">
+            📄 횡령 영수증 ${hasReceipt ? '확보' : '미확보'}
+          </span>
+        </div>
+
         <div class="grid grid-cols-3 gap-2 sm:gap-3 mb-6">
           <div class="bg-slate-950 border border-slate-800 rounded-2xl p-3">
-            <div class="text-[11px] text-slate-400 mb-1">클리어 시간</div>
+            <div class="text-[11px] text-slate-400 mb-1">플레이 시간</div>
             <div class="font-mono-lab text-base sm:text-lg font-bold text-white">${formatTime(state.seconds)}</div>
           </div>
           <div class="bg-slate-950 border border-slate-800 rounded-2xl p-3">
@@ -1159,25 +1467,16 @@
           </div>
           <div class="bg-slate-950 border border-cyan-500/40 rounded-2xl p-3">
             <div class="text-[11px] text-slate-400 mb-1">최종 등급</div>
-            <div class="text-sm sm:text-base font-black text-cyan-300">${grade}</div>
+            <div class="text-xs sm:text-sm font-black text-cyan-300">${info.grade}</div>
           </div>
         </div>
 
         <button onclick="location.reload()" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-cyan-500 to-emerald-500 hover:from-cyan-400 hover:to-emerald-400 text-slate-950 font-black text-base shadow-lg">
-          🔄 다른 엔딩 보러 다시 플레이하기
+          🔄 다시 플레이하여 다른 엔딩 수집하기
         </button>
       `;
 
       document.getElementById("ending-screen").classList.remove("hidden");
-    }
-
-    function calculateGrade(endingType, sec, hints) {
-      if (endingType === 3) return "🧬 미래의 랩장";
-      if (endingType === 2) return "📝 시말서 콜렉터";
-      if (sec <= 300 && hints === 0) return "S+ 탈출의 신";
-      if (sec <= 600 && hints <= 2) return "A 숙련된 대학원생";
-      if (hints <= 4) return "B 야근 요정";
-      return "C 랩실 지박령";
     }
   </script>
 </body>
