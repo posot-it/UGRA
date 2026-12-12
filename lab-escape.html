@@ -1,1184 +1,1938 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>학부연구생 방탈출: 금요일 밤 11시의 연구실</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet" />
-  <style>
-    body {
-      font-family: 'Noto Sans KR', sans-serif;
-      background-color: #090d16;
-      color: #e2e8f0;
-      overflow-x: hidden;
-      user-select: none;
-    }
-    .font-mono-lab {
-      font-family: 'JetBrains Mono', monospace;
-    }
-    @keyframes shake {
-      0%, 100% { transform: translateX(0); }
-      20%, 60% { transform: translateX(-6px); }
-      40%, 80% { transform: translateX(6px); }
-    }
-    .animate-shake {
-      animation: shake 0.35s ease-in-out;
-    }
-    @keyframes pulseGlow {
-      0%, 100% { filter: drop-shadow(0 0 6px rgba(34, 211, 238, 0.45)); }
-      50% { filter: drop-shadow(0 0 14px rgba(34, 211, 238, 0.85)); }
-    }
-    .hotspot {
-      cursor: pointer;
-      transition: transform 0.2s ease, filter 0.2s ease;
-    }
-    .hotspot:hover {
-      filter: drop-shadow(0 0 12px rgba(56, 189, 248, 0.85));
-    }
-    .kakao-scroll::-webkit-scrollbar {
-      width: 6px;
-    }
-    .kakao-scroll::-webkit-scrollbar-thumb {
-      background: rgba(0, 0, 0, 0.2);
-      border-radius: 9999px;
-    }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>학부연구생 생존 시뮬레이터 : 16주의 랩실 일기</title>
+    <meta name="description" content="16주 48턴의 리얼 랩실 일과 RPG! 체력·멘탈·교수님 신뢰도를 관리해 살아남고, 내 행동 로그로 분석한 연구자 DNA 리포트까지 확인해보세요." />
+
+    <!-- Open Graph (카카오톡, 디스코드, 슬랙, 인스타그램 DM 링크 미리보기) -->
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="ko_KR" />
+    <meta property="og:site_name" content="LAB SURVIVAL SIMULATOR" />
+    <meta property="og:title" content="학부연구생 생존 시뮬레이터 : 16주의 랩실 일기" />
+    <meta property="og:description" content="한 학기(16주) 동안 대학원 랩실에서 살아남을 수 있을까? 매주 쏟아지는 랩실 일과와 돌발 이벤트 속에서 살아남고 나의 연구자 성향까지 분석해보세요." />
+    <meta property="og:image" content="./og-thumbnail.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="학부연구생 생존 시뮬레이터 16주 랩실 텔레메트리 대시보드 미리보기" />
+
+    <!-- Twitter / X Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="학부연구생 생존 시뮬레이터 : 16주의 랩실 일기" />
+    <meta name="twitter:description" content="한 학기(16주) 동안 대학원 랩실에서 살아남을 수 있을까? 매주 쏟아지는 랩실 일과와 돌발 이벤트 속에서 살아남고 나의 연구자 성향까지 분석해보세요." />
+    <meta name="twitter:image" content="./og-thumbnail.png" />
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Pretendard & JetBrains Mono -->
+    <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+            background-color: #F8FAFC;
+            color: #0F172A;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .font-mono-num {
+            font-family: 'JetBrains Mono', monospace;
+            font-variant-numeric: tabular-nums;
+        }
+        /* 도식화 랩실 그리드 배경 패턴 */
+        .schematic-grid {
+            background-color: #FFFFFF;
+            background-image: 
+                linear-gradient(to right, #F1F5F9 1px, transparent 1px),
+                linear-gradient(to bottom, #F1F5F9 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+        /* 게이지 부드러운 전환 */
+        .bar-fill {
+            transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.3s ease;
+        }
+        /* 아바타 부드러운 이동 및 펄스 */
+        @keyframes subtlePulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.04); }
+        }
+        .station-active {
+            border-color: #4F46E5 !important;
+            background-color: #EEF2FF !important;
+            box-shadow: 0 4px 14px -2px rgba(79, 70, 229, 0.18);
+            animation: subtlePulse 2.4s ease-in-out infinite;
+        }
+        @keyframes fadeSlideUp {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-enter {
+            animation: fadeSlideUp 0.25s ease-out forwards;
+        }
+        /* 유료 리포트 블러 처리 */
+        .report-locked {
+            filter: blur(6px);
+            user-select: none;
+            pointer-events: none;
+            transition: filter 0.4s ease;
+        }
+        .report-unlocked {
+            filter: blur(0);
+            user-select: auto;
+            pointer-events: auto;
+            transition: filter 0.4s ease;
+        }
+    </style>
 </head>
-<body class="min-h-screen flex flex-col bg-slate-950 text-slate-100">
+<body class="min-h-screen flex flex-col items-center justify-center p-2.5 sm:p-5 bg-[#F8FAFC] text-slate-900">
 
-  <!-- ==================== 1. 인트로 화면 ==================== -->
-  <div id="intro-screen" class="fixed inset-0 z-50 flex items-center justify-center bg-gradient-to-br from-slate-950 via-slate-900 to-cyan-950 p-4 overflow-y-auto">
-    <div class="max-w-2xl w-full bg-slate-900/90 border border-cyan-500/30 rounded-3xl p-6 sm:p-10 shadow-2xl backdrop-blur-md my-auto">
-      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-400/30 text-cyan-300 text-xs font-semibold mb-4">
-        <span class="w-2 h-2 rounded-full bg-cyan-400 animate-ping"></span>
-        BIO-MOLECULAR LAB ESCAPE v1.0
-      </div>
-      <h1 class="text-2xl sm:text-4xl font-black tracking-tight text-white mb-2">
-        학부연구생 방탈출
-      </h1>
-      <p class="text-cyan-400 font-bold text-base sm:text-lg mb-6">
-        : 금요일 밤 11시의 생화학 연구실
-      </p>
-
-      <div class="bg-slate-950/70 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3 text-sm sm:text-base text-slate-300 leading-relaxed mb-6">
-        <p>🕒 <strong class="text-white">금요일 밤 11:00.</strong> 길고 긴 단백질 정제 실험을 마치고 가방을 챙겨 문 앞에 섰다.</p>
-        <p>💳 그런데... <span class="text-amber-300 font-semibold">학생증(출입카드)</span>을 랩실 안쪽 보안 보관함에 두고 나와버렸다! 자동문은 굳게 잠겼고, 마스터 비밀번호와 비상 출입카드가 없으면 안에서 열리지 않는다.</p>
-        <p>📵 선배들은 불금이라 연락 두절, 다음 출근자는 <span class="text-rose-400 font-semibold">월요일 아침 랩미팅</span> 때나 온다. 연구실 4면의 단서를 조합해 탈출하자!</p>
-      </div>
-
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-7 text-xs text-slate-300">
-        <div class="bg-slate-800/60 border border-slate-700/70 rounded-xl p-3">
-          <div class="text-cyan-400 font-bold mb-1">🧭 4면 탐색</div>
-          좌우 버튼으로 실험실 4개 벽면을 둘러보고 의심스러운 장비를 클릭하세요.
+    <!-- 토스트 알림 (alert 대체) -->
+    <div id="toast-box" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 transform -translate-y-2">
+        <div class="bg-slate-900 text-white text-xs sm:text-sm font-semibold px-4 py-2 rounded-full shadow-lg border border-slate-700 flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-teal-400 animate-ping"></span>
+            <span id="toast-message">시스템 알림</span>
         </div>
-        <div class="bg-slate-800/60 border border-slate-700/70 rounded-xl p-3">
-          <div class="text-emerald-400 font-bold mb-1">🧪 5가지 랩 퍼즐</div>
-          실험노트, 피펫 시약 조합, -80℃ 냉동고, 그래프, 화이트보드 단서를 푸세요.
-        </div>
-        <div class="bg-slate-800/60 border border-slate-700/70 rounded-xl p-3">
-          <div class="text-amber-300 font-bold mb-1">💬 하선배 카톡 & 멀티엔딩</div>
-          막히면 랩실 지박령 하선배에게 톡을 보내세요. 선택에 따라 3가지 엔딩이 열립니다.
-        </div>
-      </div>
-
-      <button onclick="startGame()" class="w-full py-4 rounded-2xl bg-gradient-to-r from-cyan-500 to-emerald-500 hover:from-cyan-400 hover:to-emerald-400 text-slate-950 font-black text-lg shadow-lg shadow-cyan-500/25 transition transform active:scale-[0.99]">
-        실험실 둘러보기 (게임 시작)
-      </button>
     </div>
-  </div>
 
-  <!-- ==================== 2. 메인 게임 화면 ==================== -->
-  <div id="game-screen" class="hidden flex-col min-h-screen max-w-6xl w-full mx-auto px-3 sm:px-6 py-3 sm:py-4 gap-3">
-    
-    <!-- 상단 상태 바 -->
-    <header class="flex flex-wrap items-center justify-between gap-2 bg-slate-900/90 border border-slate-800 rounded-2xl px-4 py-3 shadow-lg">
-      <div class="flex items-center gap-3">
-        <div class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-1.5 flex items-center gap-2">
-          <span class="text-rose-400 text-xs font-bold">경과시간</span>
-          <span id="timer-display" class="font-mono-lab text-base sm:text-lg font-bold text-cyan-300">00:00</span>
+    <!-- 메인 대시보드 컨테이너 -->
+    <div id="app-shell" class="w-full max-w-5xl bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+
+        <!-- ========================================================== -->
+        <!-- 1. 시작 화면: 연구원 등록 및 초기 시뮬레이션 파라미터 세팅 -->
+        <!-- ========================================================== -->
+        <section id="screen-start" class="p-6 sm:p-10 max-w-2xl mx-auto w-full animate-enter">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-4 mb-6">
+                <div class="flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-teal-600"></span>
+                    <span class="font-mono-num text-xs font-bold tracking-wider text-slate-500 uppercase">LAB-SIM // v3.0 TELEMETRY</span>
+                </div>
+                <span class="font-mono-num text-xs font-semibold px-2.5 py-1 bg-slate-100 text-slate-600 rounded-md border border-slate-200">
+                    16 WEEKS · 48 TURNS
+                </span>
+            </div>
+
+            <div class="mb-7">
+                <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 mb-2">
+                    학부연구생 생존 시뮬레이터
+                </h1>
+                <p class="text-sm text-slate-600 leading-relaxed">
+                    16주(48타임) 동안 연구실 일과를 스케줄링하고 스탯을 관리하세요. 모든 선택 데이터는 실시간으로 계측되어 학기 종료 후 <strong class="text-indigo-600 font-semibold">연구자 성향 분석 리포트</strong>로 도출됩니다.
+                </p>
+            </div>
+
+            <div class="space-y-5 bg-slate-50 p-5 sm:p-6 rounded-xl border border-slate-200">
+                <div>
+                    <label for="input-name" class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">
+                        연구원 식별명 (닉네임)
+                    </label>
+                    <input type="text" id="input-name" maxlength="10" value="김연구" placeholder="이름 또는 닉네임 입력"
+                        class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-lg text-sm font-bold text-slate-900 focus:outline-none focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600/10 transition">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-2">
+                        초기 연구원 프로필 (특성 선택)
+                    </label>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5" id="preset-grid">
+                        <button type="button" data-preset="coder" class="preset-card active p-3.5 rounded-xl border-2 border-indigo-600 bg-indigo-50/50 text-left transition">
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="text-sm font-extrabold text-slate-900">💻 밤샘 코딩러</span>
+                                <span class="font-mono-num text-[11px] font-bold px-2 py-0.5 bg-indigo-100 text-indigo-700 rounded">코딩 Lv.2</span>
+                            </div>
+                            <p class="text-xs text-slate-600">초기 아아 2잔 지급 · 실험 성공률 우위</p>
+                        </button>
+
+                        <button type="button" data-preset="bookworm" class="preset-card p-3.5 rounded-xl border border-slate-200 bg-white hover:border-slate-300 text-left transition">
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="text-sm font-extrabold text-slate-900">📖 학점 모범생</span>
+                                <span class="font-mono-num text-[11px] font-bold px-2 py-0.5 bg-teal-50 text-teal-700 rounded">독해 Lv.2</span>
+                            </div>
+                            <p class="text-xs text-slate-600">초기 학점 4.20 시작 · 논문 분석 보너스</p>
+                        </button>
+
+                        <button type="button" data-preset="social" class="preset-card p-3.5 rounded-xl border border-slate-200 bg-white hover:border-slate-300 text-left transition">
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="text-sm font-extrabold text-slate-900">🤝 눈치 백단 인싸</span>
+                                <span class="font-mono-num text-[11px] font-bold px-2 py-0.5 bg-amber-50 text-amber-700 rounded">사회 Lv.2</span>
+                            </div>
+                            <p class="text-xs text-slate-600">초기 교수신뢰 +10 · 랩미팅 방어력 우위</p>
+                        </button>
+
+                        <button type="button" data-preset="rich" class="preset-card p-3.5 rounded-xl border border-slate-200 bg-white hover:border-slate-300 text-left transition">
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="text-sm font-extrabold text-slate-900">💳 과외 프로 알바러</span>
+                                <span class="font-mono-num text-[11px] font-bold px-2 py-0.5 bg-slate-100 text-slate-700 rounded">내성 Lv.2</span>
+                            </div>
+                            <p class="text-xs text-slate-600">초기 자금 ₩80,000 · 카페인 회복량 증가</p>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <button id="btn-start" type="button"
+                class="w-full mt-6 py-3.5 px-6 bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-bold text-sm sm:text-base rounded-xl shadow-sm transition flex items-center justify-center gap-2">
+                <span>시뮬레이션 가동 (W01 오전 시작)</span>
+                <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </button>
+
+            <!-- 배포용 SNS OG 썸네일 이미지 추출 유틸리티 -->
+            <div class="mt-4 pt-3.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
+                <span class="font-mono-num">SNS SHARE META: OG TAGS READY</span>
+                <button id="btn-export-og" type="button"
+                    class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 font-semibold transition flex items-center gap-1.5">
+                    <i data-lucide="image-down" class="w-3.5 h-3.5 text-indigo-600"></i>
+                    <span>OG 썸네일 PNG 추출 (1200×630)</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- ========================================================== -->
+        <!-- 2. 메인 시뮬레이터 대시보드 (3-Zone Schematic Layout)       -->
+        <!-- ========================================================== -->
+        <section id="screen-game" class="hidden flex-col">
+            
+            <!-- ZONE 1: 상단 텔레메트리 헤더 (주차 타임라인 + 5대 핵심 계측 바) -->
+            <header class="bg-slate-50 border-b border-slate-200 p-3.5 sm:p-4">
+                <!-- 상단 1열: 주차 진행 바 + 시간대 인디케이터 + 보유 자금 -->
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <div class="flex items-center gap-2.5">
+                        <span id="hud-week-badge" class="font-mono-num text-xs sm:text-sm font-extrabold px-2.5 py-1 bg-slate-900 text-white rounded-md">
+                            W01 / W16
+                        </span>
+                        <!-- 3단계 시간대 세그먼트 -->
+                        <div class="flex items-center bg-white border border-slate-200 rounded-lg p-0.5 text-xs font-bold">
+                            <span id="slot-pill-0" class="px-2 py-0.5 rounded-md bg-indigo-600 text-white transition">01 오전</span>
+                            <span id="slot-pill-1" class="px-2 py-0.5 rounded-md text-slate-400 transition">02 오후</span>
+                            <span id="slot-pill-2" class="px-2 py-0.5 rounded-md text-slate-400 transition">03 심야</span>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-3">
+                        <span id="hud-milestone-tag" class="hidden sm:inline-block text-xs font-semibold text-slate-500">
+                            정규 연구 주간
+                        </span>
+                        <div class="font-mono-num text-xs sm:text-sm font-extrabold px-3 py-1 bg-white border border-slate-200 rounded-lg text-teal-700 flex items-center gap-1.5">
+                            <span class="text-slate-400 font-normal">자금</span>
+                            <span id="hud-money">₩30,000</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 16주 세그먼트 타임라인 바 -->
+                <div class="mb-3.5">
+                    <div class="grid grid-cols-16 gap-1 h-2" id="week-segments" style="grid-template-columns: repeat(16, minmax(0, 1fr));">
+                        <!-- JS로 16칸 생성 -->
+                    </div>
+                    <div class="flex justify-between text-[10px] font-mono-num text-slate-400 mt-1">
+                        <span>W01 입랩</span>
+                        <span class="text-amber-600 font-bold">W08 중간고사</span>
+                        <span class="text-indigo-600 font-bold">W12 학회투고</span>
+                        <span class="text-rose-600 font-bold">W16 최종결산</span>
+                    </div>
+                </div>
+
+                <!-- 5대 핵심 생존 게이지 (1줄 계측 패널) -->
+                <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+                    <!-- 체력 -->
+                    <div class="bg-white p-2.5 rounded-xl border border-slate-200">
+                        <div class="flex justify-between items-center text-xs mb-1">
+                            <span class="font-bold text-slate-600 flex items-center gap-1">❤️ 체력</span>
+                            <span id="val-hp" class="font-mono-num font-extrabold text-slate-900">80</span>
+                        </div>
+                        <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                            <div id="bar-hp" class="h-full bg-rose-500 bar-fill" style="width: 80%"></div>
+                        </div>
+                    </div>
+
+                    <!-- 멘탈 -->
+                    <div class="bg-white p-2.5 rounded-xl border border-slate-200">
+                        <div class="flex justify-between items-center text-xs mb-1">
+                            <span class="font-bold text-slate-600 flex items-center gap-1">🧠 멘탈</span>
+                            <span id="val-san" class="font-mono-num font-extrabold text-slate-900">80</span>
+                        </div>
+                        <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                            <div id="bar-san" class="h-full bg-amber-500 bar-fill" style="width: 80%"></div>
+                        </div>
+                    </div>
+
+                    <!-- 교수 신뢰 -->
+                    <div class="bg-white p-2.5 rounded-xl border border-slate-200">
+                        <div class="flex justify-between items-center text-xs mb-1">
+                            <span class="font-bold text-slate-600 flex items-center gap-1">👨‍🏫 신뢰</span>
+                            <span id="val-prof" class="font-mono-num font-extrabold text-slate-900">40</span>
+                        </div>
+                        <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                            <div id="bar-prof" class="h-full bg-indigo-600 bar-fill" style="width: 40%"></div>
+                        </div>
+                    </div>
+
+                    <!-- 연구 진척 -->
+                    <div class="bg-white p-2.5 rounded-xl border border-slate-200">
+                        <div class="flex justify-between items-center text-xs mb-1">
+                            <span class="font-bold text-slate-600 flex items-center gap-1">🔬 연구</span>
+                            <span id="val-res" class="font-mono-num font-extrabold text-teal-700">0%</span>
+                        </div>
+                        <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                            <div id="bar-res" class="h-full bg-teal-600 bar-fill" style="width: 0%"></div>
+                        </div>
+                    </div>
+
+                    <!-- 학점 -->
+                    <div class="col-span-2 sm:col-span-1 bg-white p-2.5 rounded-xl border border-slate-200">
+                        <div class="flex justify-between items-center text-xs mb-1">
+                            <span class="font-bold text-slate-600 flex items-center gap-1">🎓 학점</span>
+                            <span id="val-gpa" class="font-mono-num font-extrabold text-slate-900">3.80</span>
+                        </div>
+                        <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                            <div id="bar-gpa" class="h-full bg-sky-500 bar-fill" style="width: 84%"></div>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- ZONE 2 & ZONE 3: 메인 작업 공간 (좌측 도식화 스테이지 + 우측 스킬/보급 사이드바) -->
+            <div class="grid grid-cols-1 lg:grid-cols-12">
+                
+                <!-- ZONE 2: 좌측/중앙 메인 스테이지 (7 cols) -->
+                <main class="lg:col-span-7 p-4 sm:p-5 border-b lg:border-b-0 lg:border-r border-slate-200 flex flex-col justify-between space-y-4">
+                    
+                    <!-- 2-A. 도식화 랩실 & 캠퍼스 스테이션 다이어그램 -->
+                    <div class="schematic-grid rounded-xl border border-slate-200 p-3.5 sm:p-4 relative">
+                        <div class="flex items-center justify-between mb-3">
+                            <div class="flex items-center gap-2">
+                                <span class="font-mono-num text-[11px] font-bold text-slate-500 uppercase">SECTOR MAP // LIVE POSITION</span>
+                            </div>
+                            <span id="status-badge" class="font-mono-num text-[11px] font-bold px-2 py-0.5 rounded bg-teal-50 text-teal-700 border border-teal-200">
+                                STATUS: NORMAL
+                            </span>
+                        </div>
+
+                        <!-- 4개 구역 도식화 다이어그램 -->
+                        <div class="grid grid-cols-4 gap-2 relative">
+                            <!-- 구역 1: 강의실 -->
+                            <div id="station-campus" class="station-box bg-white/95 border border-slate-200 rounded-xl p-2.5 flex flex-col items-center text-center transition-all">
+                                <span class="text-lg mb-1">🏫</span>
+                                <span class="text-[11px] font-extrabold text-slate-800">강의실</span>
+                                <span class="font-mono-num text-[9px] text-slate-400">ACADEMIC</span>
+                                <div class="station-avatar hidden mt-1.5 px-1.5 py-0.5 bg-indigo-600 text-white text-[10px] font-bold rounded-full">
+                                    🧑‍💻 현재위치
+                                </div>
+                            </div>
+
+                            <!-- 구역 2: 실험 벤치 (기본 위치) -->
+                            <div id="station-lab" class="station-box station-active bg-white/95 border border-slate-200 rounded-xl p-2.5 flex flex-col items-center text-center transition-all">
+                                <span class="text-lg mb-1">🔬</span>
+                                <span class="text-[11px] font-extrabold text-slate-800">실험벤치</span>
+                                <span class="font-mono-num text-[9px] text-slate-400">WORKBENCH</span>
+                                <div class="station-avatar mt-1.5 px-1.5 py-0.5 bg-indigo-600 text-white text-[10px] font-bold rounded-full">
+                                    🧑‍💻 현재위치
+                                </div>
+                            </div>
+
+                            <!-- 구역 3: 교수님실 -->
+                            <div id="station-prof" class="station-box bg-white/95 border border-slate-200 rounded-xl p-2.5 flex flex-col items-center text-center transition-all">
+                                <span class="text-lg mb-1">📁</span>
+                                <span class="text-[11px] font-extrabold text-slate-800">교수님방</span>
+                                <span class="font-mono-num text-[9px] text-slate-400">ADVISOR</span>
+                                <div class="station-avatar hidden mt-1.5 px-1.5 py-0.5 bg-indigo-600 text-white text-[10px] font-bold rounded-full">
+                                    🧑‍💻 현재위치
+                                </div>
+                            </div>
+
+                            <!-- 구역 4: 휴게실/자취방 -->
+                            <div id="station-rest" class="station-box bg-white/95 border border-slate-200 rounded-xl p-2.5 flex flex-col items-center text-center transition-all">
+                                <span class="text-lg mb-1">🛋️</span>
+                                <span class="text-[11px] font-extrabold text-slate-800">휴게/귀가</span>
+                                <span class="font-mono-num text-[9px] text-slate-400">RECOVERY</span>
+                                <div class="station-avatar hidden mt-1.5 px-1.5 py-0.5 bg-indigo-600 text-white text-[10px] font-bold rounded-full">
+                                    🧑‍💻 현재위치
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 실시간 1줄 텔레메트리 티커 (직전 행동 결과) -->
+                        <div id="live-ticker" class="mt-3 px-3 py-2 bg-slate-900 text-slate-100 rounded-lg text-xs flex items-center gap-2">
+                            <span class="font-mono-num text-[10px] font-bold px-1.5 py-0.5 bg-teal-500/20 text-teal-300 rounded shrink-0">READY</span>
+                            <span id="ticker-text" class="truncate">일과 카드를 선택해 W01 오전 스케줄을 실행하세요.</span>
+                        </div>
+                    </div>
+
+                    <!-- 2-B. 현재 시간대 2x2 액션 카드 덱 -->
+                    <div>
+                        <div class="flex items-center justify-between mb-2.5">
+                            <h2 id="action-header" class="text-xs sm:text-sm font-extrabold text-slate-800 flex items-center gap-1.5">
+                                <span class="w-2 h-2 rounded-full bg-indigo-600"></span>
+                                <span>[01 오전] 실행 가능한 일과 선택</span>
+                            </h2>
+                            <span class="font-mono-num text-[11px] text-slate-400">SELECT 1 ACTION</span>
+                        </div>
+
+                        <div id="action-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            <!-- JS로 4개 스캔형 액션 카드 렌더링 -->
+                        </div>
+                    </div>
+                </main>
+
+                <!-- ZONE 3: 우측 계측 사이드바 (5 cols: RPG 스킬 + 원클릭 퀵 보급 + 최근 3줄 로그) -->
+                <aside class="lg:col-span-5 p-4 sm:p-5 bg-slate-50/60 flex flex-col justify-between space-y-4">
+                    
+                    <!-- 3-A. RPG 4대 핵심 역량 게이지 -->
+                    <div class="bg-white p-3.5 rounded-xl border border-slate-200">
+                        <div class="flex items-center justify-between mb-2.5">
+                            <span class="text-xs font-extrabold text-slate-800">📊 연구원 역량 레벨 (SKILLS)</span>
+                            <span class="font-mono-num text-[10px] text-slate-400">AUTO EXP</span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2.5" id="skills-container">
+                            <!-- JS로 4개 스킬 바 렌더링 -->
+                        </div>
+                    </div>
+
+                    <!-- 3-B. 퀵 보급 & 자판기 (모달 없는 즉시 구매/사용 2x2 슬롯) -->
+                    <div class="bg-white p-3.5 rounded-xl border border-slate-200">
+                        <div class="flex items-center justify-between mb-2.5">
+                            <span class="text-xs font-extrabold text-slate-800">⚡ 퀵 보급 슬롯 (턴 소모 없음)</span>
+                            <span id="caffeine-indicator" class="font-mono-num text-[11px] font-bold text-amber-600">카페인 0%</span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2" id="supply-grid">
+                            <!-- JS로 4개 보급 아이템 슬롯 렌더링 -->
+                        </div>
+                    </div>
+
+                    <!-- 3-C. 최근 활동 텔레메트리 로그 (최신 3개만 표시해 깔끔함 유지) -->
+                    <div class="bg-white p-3.5 rounded-xl border border-slate-200 flex-1 flex flex-col">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-extrabold text-slate-800">🧾 최근 활동 기록 (RECENT 3)</span>
+                            <span class="font-mono-num text-[10px] text-slate-400">LOG STREAM</span>
+                        </div>
+                        <div id="mini-log-list" class="space-y-1.5 text-xs text-slate-600">
+                            <div class="p-2 rounded-lg bg-slate-50 border border-slate-100 text-slate-400 text-[11px]">
+                                아직 기록된 일과가 없습니다.
+                            </div>
+                        </div>
+                    </div>
+
+                </aside>
+            </div>
+        </section>
+
+        <!-- ========================================================== -->
+        <!-- 3. 돌발 인카운터 모달 (35% 확률 또는 주요 학사일정)          -->
+        <!-- ========================================================== -->
+        <div id="modal-encounter" class="hidden fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+            <div class="w-full max-w-md bg-white rounded-2xl border border-slate-200 shadow-xl p-5 sm:p-6 animate-enter">
+                <div class="flex items-center justify-between mb-3">
+                    <span id="enc-badge" class="font-mono-num text-xs font-bold px-2.5 py-1 rounded-md bg-amber-50 text-amber-700 border border-amber-200">
+                        ⚠️ EVENT DETECTED
+                    </span>
+                    <span id="enc-time-label" class="font-mono-num text-xs font-semibold text-slate-400">W03 오후</span>
+                </div>
+
+                <div class="flex items-start gap-3 mb-4">
+                    <div id="enc-icon" class="w-11 h-11 rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center text-2xl shrink-0">
+                        📩
+                    </div>
+                    <div>
+                        <h3 id="enc-title" class="text-base sm:text-lg font-extrabold text-slate-900 leading-snug">
+                            돌발 상황 발생
+                        </h3>
+                        <p id="enc-desc" class="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">
+                            상황 설명 텍스트
+                        </p>
+                    </div>
+                </div>
+
+                <div id="enc-choices" class="space-y-2">
+                    <!-- JS로 선택지 버튼 생성 -->
+                </div>
+            </div>
         </div>
-        <div class="hidden sm:flex items-center gap-2 bg-slate-950 border border-slate-800 rounded-xl px-3 py-1.5 text-xs text-slate-300">
-          <span>진행도:</span>
-          <span id="progress-display" class="font-mono-lab font-bold text-emerald-400">0 / 5 퍼즐</span>
-        </div>
-      </div>
 
-      <div class="text-center order-3 sm:order-2 w-full sm:w-auto">
-        <span id="wall-title" class="inline-block px-4 py-1 rounded-full bg-cyan-500/15 border border-cyan-500/30 text-cyan-300 font-bold text-sm sm:text-base">
-          북쪽 벽 (1/4) : 메인 실험대
-        </span>
-      </div>
+        <!-- ========================================================== -->
+        <!-- 4. 학기 종료 하이브리드 결과 및 성향 분석 리포트 화면       -->
+        <!-- ========================================================== -->
+        <section id="screen-result" class="hidden p-5 sm:p-8 bg-slate-50 space-y-6 animate-enter">
+            
+            <!-- 상단 헤더 -->
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-4">
+                <div>
+                    <span id="res-badge" class="font-mono-num text-xs font-bold px-2.5 py-1 rounded-md bg-teal-50 text-teal-700 border border-teal-200">
+                        SIMULATION COMPLETE
+                    </span>
+                    <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1.5">
+                        16주 학부연구생 생존 및 성향 계측 리포트
+                    </h2>
+                </div>
+                <button id="btn-restart" type="button"
+                    class="px-4 py-2 bg-white hover:bg-slate-100 text-slate-700 font-bold text-xs rounded-lg border border-slate-300 transition flex items-center gap-1.5">
+                    <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                    <span>새 학기 다시 시작</span>
+                </button>
+            </div>
 
-      <div class="flex items-center gap-2 order-2 sm:order-3">
-        <button onclick="openKakaoModal()" class="relative flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#FEE500] hover:bg-[#fdd800] text-[#191919] font-bold text-xs sm:text-sm shadow transition active:scale-95">
-          <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12 3C6.48 3 2 6.48 2 10.76c0 2.77 1.84 5.2 4.62 6.57-.2.74-.73 2.68-.84 3.1-.13.52.19.51.4.37.17-.11 2.66-1.8 3.74-2.53.68.1 1.38.15 2.08.15 5.52 0 10-3.48 10-7.66S17.52 3 12 3z"/></svg>
-          <span>하선배 카톡</span>
-          <span id="hint-badge" class="px-1.5 py-0.5 text-[10px] rounded-full bg-slate-900 text-yellow-300 font-mono-lab">힌트 0</span>
-        </button>
-      </div>
-    </header>
+            <!-- 2단 그리드: 좌측 무료 바이럴 ID 카드 / 우측 유료 심층 분석 퍼널 -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                
+                <!-- 좌측: 무료 공유용 연구원 ID 카드 (5 cols) -->
+                <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-5 shadow-xs flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between text-xs text-slate-400 font-mono-num mb-3">
+                            <span>RESEARCHER ID CARD</span>
+                            <span id="res-turns">48 TURNS</span>
+                        </div>
 
-    <!-- 중앙 4면 뷰포트 -->
-    <main class="relative flex-1 flex items-center justify-center bg-slate-900 border border-slate-800 rounded-3xl overflow-hidden shadow-2xl min-h-[380px] sm:min-h-[470px]">
-      
-      <!-- 좌우 회전 버튼 -->
-      <button onclick="changeWall(-1)" aria-label="왼쪽 벽으로 회전" class="absolute left-2 sm:left-4 z-20 p-3 sm:p-4 rounded-2xl bg-slate-950/80 hover:bg-cyan-500/20 border border-slate-700 hover:border-cyan-400 text-white shadow-lg transition active:scale-90">
-        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
-      </button>
-      <button onclick="changeWall(1)" aria-label="오른쪽 벽으로 회전" class="absolute right-2 sm:right-4 z-20 p-3 sm:p-4 rounded-2xl bg-slate-950/80 hover:bg-cyan-500/20 border border-slate-700 hover:border-cyan-400 text-white shadow-lg transition active:scale-90">
-        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
-      </button>
+                        <div class="p-4 rounded-xl bg-slate-900 text-white mb-4">
+                            <div class="font-mono-num text-[11px] text-teal-400 font-bold mb-1" id="res-ending-tag">ENDING #01</div>
+                            <h3 id="res-ending-title" class="text-lg font-extrabold leading-snug mb-1.5">엔딩 타이틀</h3>
+                            <p id="res-ending-desc" class="text-xs text-slate-300 leading-relaxed">엔딩 상세 설명</p>
+                        </div>
 
-      <!-- 벽면 SVG 컨테이너 -->
-      <div id="wall-viewport" class="w-full h-full flex items-center justify-center p-2 sm:p-6">
-        <!-- JS에서 현재 벽면 SVG를 렌더링 -->
-      </div>
+                        <!-- 도출된 연구자 DNA 유형 -->
+                        <div class="p-3.5 rounded-xl bg-indigo-50 border border-indigo-100 flex items-center gap-3 mb-4">
+                            <div id="res-dna-icon" class="w-11 h-11 rounded-xl bg-white border border-indigo-200 flex items-center justify-center text-2xl shrink-0">🧬</div>
+                            <div>
+                                <div class="font-mono-num text-[10px] font-bold text-indigo-600">BEHAVIORAL DNA TYPE</div>
+                                <div id="res-dna-title" class="text-sm sm:text-base font-extrabold text-slate-900">성향 유형</div>
+                                <div id="res-dna-quote" class="text-xs text-slate-600 mt-0.5">"한 줄 코멘트"</div>
+                            </div>
+                        </div>
 
-      <!-- 하단 나침반 인디케이터 & 안내 토스트 -->
-      <div class="absolute bottom-3 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center gap-2 w-full px-4 pointer-events-none">
-        <div id="status-toast" class="px-4 py-1.5 rounded-full bg-slate-950/90 border border-cyan-500/40 text-cyan-200 text-xs sm:text-sm font-medium shadow-lg text-center">
-          물건을 클릭해 조사하세요. (키보드 ← / → 방향키로도 회전 가능)
-        </div>
-        <div class="flex gap-2 pointer-events-auto">
-          <button onclick="setWall(0)" id="dot-0" class="w-3 h-3 rounded-full bg-cyan-400 transition"></button>
-          <button onclick="setWall(1)" id="dot-1" class="w-3 h-3 rounded-full bg-slate-600 transition"></button>
-          <button onclick="setWall(2)" id="dot-2" class="w-3 h-3 rounded-full bg-slate-600 transition"></button>
-          <button onclick="setWall(3)" id="dot-3" class="w-3 h-3 rounded-full bg-slate-600 transition"></button>
-        </div>
-      </div>
-    </main>
+                        <!-- 5각형 스탯 레이더 차트 & 계측 요약 -->
+                        <div class="grid grid-cols-2 gap-2 items-center bg-slate-50 rounded-xl p-3 border border-slate-200">
+                            <div class="flex justify-center">
+                                <canvas id="result-radar" width="160" height="160"></canvas>
+                            </div>
+                            <div id="res-telemetry-summary" class="space-y-1.5 text-xs">
+                                <!-- JS로 통계 요약 -->
+                            </div>
+                        </div>
+                    </div>
 
-    <!-- 하단 인벤토리 바 -->
-    <section class="bg-slate-900/95 border border-slate-800 rounded-2xl p-3 sm:p-4 shadow-lg">
-      <div class="flex items-center justify-between mb-2">
-        <span class="text-xs font-bold uppercase tracking-wider text-slate-400">🎒 연구실 가방 (클릭하여 아이템 상세 보기)</span>
-        <span id="inventory-count" class="text-xs text-slate-400 font-mono-lab">0 / 5 보유</span>
-      </div>
-      <div id="inventory-slots" class="grid grid-cols-5 gap-2 sm:gap-3">
-        <!-- JS에서 5개 슬롯 렌더링 -->
-      </div>
-    </section>
-  </div>
+                    <button id="btn-copy-result" type="button"
+                        class="w-full mt-4 py-3 px-4 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs sm:text-sm rounded-xl transition flex items-center justify-center gap-2">
+                        <i data-lucide="copy" class="w-4 h-4"></i>
+                        <span>결과 요약 텍스트 복사 (SNS 공유)</span>
+                    </button>
+                </div>
 
-  <!-- ==================== 3. 퍼즐 & 조사 모달 ==================== -->
-  <div id="modal-overlay" class="hidden fixed inset-0 z-40 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-    <div id="modal-box" class="bg-slate-900 border border-slate-700 rounded-3xl max-w-xl w-full p-5 sm:p-7 shadow-2xl relative my-auto">
-      <button onclick="closeModal()" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center font-bold">✕</button>
-      <div id="modal-content"></div>
+                <!-- 우측: 심층 행동 성향 & 대학원 적합도 리포트 (7 cols) -->
+                <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 shadow-xs relative overflow-hidden">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+                        <div>
+                            <span class="font-mono-num text-[10px] font-bold px-2 py-0.5 bg-amber-50 text-amber-700 border border-amber-200 rounded">PREMIUM ANALYTICS</span>
+                            <h3 class="text-base sm:text-lg font-extrabold text-slate-900 mt-1">
+                                48턴 행동 로그 기반 심층 진로·랩실 매칭 리포트
+                            </h3>
+                        </div>
+                        <span id="premium-badge" class="font-mono-num text-xs font-bold px-3 py-1 bg-slate-100 text-slate-700 rounded-full">
+                            ₩1,900
+                        </span>
+                    </div>
+
+                    <div class="relative">
+                        <!-- 유료 결제 잠금 오버레이 -->
+                        <div id="premium-lock-layer" class="absolute inset-0 z-20 bg-white/75 backdrop-blur-[2px] flex flex-col items-center justify-center p-6 text-center rounded-xl border border-slate-200">
+                            <div class="w-11 h-11 rounded-xl bg-slate-900 text-white flex items-center justify-center mb-3 shadow-sm">
+                                <i data-lucide="lock" class="w-5 h-5"></i>
+                            </div>
+                            <h4 class="text-base font-extrabold text-slate-900 mb-1">정밀 연구자 성향 & 랩실 궁합 분석 잠금해제</h4>
+                            <p class="text-xs text-slate-600 max-w-sm mb-4 leading-relaxed">
+                                시뮬레이션 중 선택하신 야근 빈도, 위기 대응 패턴을 분석한 추천 연구실 스타일과 번아웃 트리거를 확인하세요.
+                            </p>
+                            <button id="btn-unlock-report" type="button"
+                                class="px-5 py-2.5 bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs sm:text-sm rounded-xl shadow-sm transition flex items-center gap-1.5">
+                                <i data-lucide="unlock" class="w-4 h-4"></i>
+                                <span>[프로토타입 무료 잠금해제]</span>
+                            </button>
+                        </div>
+
+                        <!-- 실제 분석 콘텐츠 -->
+                        <div id="premium-body" class="report-locked space-y-4">
+                            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                                <div class="text-xs font-extrabold text-indigo-700 mb-2.5">1. 4대 연구 성향 축 계측 결과</div>
+                                <div id="premium-axes-list" class="space-y-2.5 mb-3"></div>
+                                <p id="premium-behavior-note" class="text-xs text-slate-700 bg-white p-3 rounded-lg border border-slate-200 leading-relaxed"></p>
+                            </div>
+
+                            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                                <div class="text-xs font-extrabold text-teal-700 mb-1.5">2. 최적의 연구실(Lab) 분위기 추천</div>
+                                <div id="premium-lab-tags" class="flex flex-wrap gap-1.5 mb-2"></div>
+                                <p id="premium-lab-desc" class="text-xs text-slate-700 leading-relaxed"></p>
+                            </div>
+
+                            <div class="p-3.5 rounded-xl bg-rose-50/60 border border-rose-200">
+                                <div class="text-xs font-extrabold text-rose-700 mb-1">3. 대학원 진학 시 핵심 번아웃 트리거 & 조언</div>
+                                <p id="premium-burnout-desc" class="text-xs text-slate-700 leading-relaxed"></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
     </div>
-  </div>
 
-  <!-- ==================== 4. 하선배 카톡 힌트 모달 ==================== -->
-  <div id="kakao-modal" class="hidden fixed inset-0 z-40 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="w-full max-w-md bg-[#BACEE0] rounded-3xl overflow-hidden shadow-2xl border border-slate-700 flex flex-col h-[540px] max-h-[85vh]">
-      <!-- 카톡 상단 바 -->
-      <div class="bg-[#A9BDCE] px-4 py-3 flex items-center justify-between border-b border-black/10 text-slate-900">
-        <div class="flex items-center gap-2.5">
-          <div class="w-9 h-9 rounded-2xl bg-slate-800 text-amber-300 flex items-center justify-center font-black text-sm shadow">하</div>
-          <div>
-            <div class="font-bold text-sm leading-tight">하선배 (박사과정 6년차)</div>
-            <div class="text-[11px] text-slate-700">상태메시지: 논문 리비전 중... 건들지 마시오</div>
-          </div>
-        </div>
-        <button onclick="closeKakaoModal()" class="w-8 h-8 rounded-full hover:bg-black/10 flex items-center justify-center font-bold text-slate-800">✕</button>
-      </div>
+    <script>
+        /**
+         * LAB SIMULATOR // 학부연구생 생존 텔레메트리
+         * - 도식화된 3-Zone 대시보드 UI
+         * - 16주 x 3타임(오전/오후/심야) = 48턴 진행
+         * - 구역 이동(강의실/실험벤치/교수님방/휴게실) 시각화
+         * - 퀵 보급 슬롯(즉시 구매 및 사용)
+         */
 
-      <!-- 대화 내용 -->
-      <div id="kakao-messages" class="flex-1 p-4 overflow-y-auto space-y-3 kakao-scroll text-sm text-slate-900">
-        <div class="text-center">
-          <span class="inline-block px-3 py-1 rounded-full bg-black/15 text-white text-[11px]">금요일 오후 11:05</span>
-        </div>
-        <div class="flex items-start gap-2">
-          <div class="w-8 h-8 rounded-xl bg-slate-800 text-amber-300 flex items-center justify-center font-bold text-xs shrink-0">하</div>
-          <div class="bg-white rounded-2xl rounded-tl-none px-3.5 py-2.5 shadow-sm max-w-[80%]">
-            어 학부생~ 나 지금 회식 2차라 전화는 어렵고, 랩실에 뭐 두고 왔어? 막히는 거 있으면 톡 남겨놔. (힌트 카운트 올라감ㅎ)
-          </div>
-        </div>
-      </div>
+        // 1. 보급 아이템 정의 (2x2 슬롯)
+        const SUPPLY_ITEMS = [
+            {
+                id: "americano",
+                name: "아이스 아메리카노",
+                emoji: "🧊☕",
+                price: 3500,
+                effectText: "체력 +16 · 카페인 +20",
+                use: (s) => {
+                    const bonus = (s.skills.caffeine.lv - 1) * 4;
+                    s.stats.hp = Math.min(100, s.stats.hp + 16 + bonus);
+                    s.caffeine = Math.min(100, s.caffeine + 20);
+                    s.records.coffee++;
+                    return `아아 섭취 완료 (체력 +${16 + bonus})`;
+                }
+            },
+            {
+                id: "monster",
+                name: "에너지 드링크",
+                emoji: "⚡🥤",
+                price: 2500,
+                effectText: "체력 +28 · 멘탈 -5",
+                use: (s) => {
+                    const bonus = (s.skills.caffeine.lv - 1) * 5;
+                    s.stats.hp = Math.min(100, s.stats.hp + 28 + bonus);
+                    s.stats.san = Math.max(0, s.stats.san - 5);
+                    s.caffeine = Math.min(100, s.caffeine + 35);
+                    s.records.coffee++;
+                    return `에너지 드링크 수혈 (체력 +${28 + bonus}, 멘탈 -5)`;
+                }
+            },
+            {
+                id: "bento",
+                name: "편의점 도시락",
+                emoji: "🍱",
+                price: 5500,
+                effectText: "체력 +20 · 멘탈 +10",
+                use: (s) => {
+                    s.stats.hp = Math.min(100, s.stats.hp + 20);
+                    s.stats.san = Math.min(100, s.stats.san + 10);
+                    return `든든한 식사 완료 (체력 +20, 멘탈 +10)`;
+                }
+            },
+            {
+                id: "gpt",
+                name: "AI Pro 구독권",
+                emoji: "🤖",
+                price: 12000,
+                effectText: "연구 +7% · 코딩/독해 EXP",
+                use: (s) => {
+                    s.stats.res = Math.min(100, s.stats.res + 7);
+                    addSkillExp(s, "coding", 15);
+                    addSkillExp(s, "reading", 15);
+                    return `AI 코파일럿 가동 (연구진척 +7%)`;
+                }
+            }
+        ];
 
-      <!-- 힌트 요청 버튼 영역 -->
-      <div class="bg-white p-3 border-t border-slate-200 space-y-2">
-        <button onclick="requestHint()" class="w-full py-2.5 rounded-xl bg-[#FEE500] hover:bg-[#f5dc00] text-slate-900 font-bold text-sm shadow-sm transition active:scale-[0.99]">
-          💬 "선배님 지금 막혔어요! 힌트 좀 주세요ㅠㅠ"
-        </button>
-      </div>
-    </div>
-  </div>
+        // 2. 시간대별 4개 액션 카드 정의 (0: 오전, 1: 오후, 2: 심야)
+        const TIME_ACTIONS = {
+            0: [
+                {
+                    id: "am_class",
+                    station: "campus",
+                    emoji: "🏫",
+                    title: "전공 수업 출석",
+                    skillTag: (s) => `학업 집중 · 학점 방어`,
+                    pills: [
+                        { label: "학점 +0.08", type: "pos" },
+                        { label: "체력 -8", type: "neg" }
+                    ],
+                    traits: { autonomy: -1, ambition: 0, perfection: 1, collab: 0 },
+                    run: (s) => {
+                        s.stats.hp -= 8;
+                        const crit = Math.random() < 0.25;
+                        const gain = crit ? 0.14 : 0.08;
+                        s.stats.gpa = Math.min(4.5, +(s.stats.gpa + gain).toFixed(2));
+                        return {
+                            status: crit ? "CRIT" : "OK",
+                            msg: crit ? `기습 퀴즈 만점! 학점 +${gain}, 체력 -8` : `전공 수업 출석 완료 → 학점 +${gain}, 체력 -8`
+                        };
+                    }
+                },
+                {
+                    id: "am_paper",
+                    station: "lab",
+                    emoji: "📖",
+                    title: "모닝 논문 정독",
+                    skillTag: (s) => `논문독해 Lv.${s.skills.reading.lv}`,
+                    pills: [
+                        { label: "연구 +4%", type: "pos" },
+                        { label: "독해 EXP↑", type: "info" },
+                        { label: "체력 -10", type: "neg" }
+                    ],
+                    traits: { autonomy: 1, ambition: 1, perfection: 2, collab: -1 },
+                    run: (s) => {
+                        s.stats.hp -= 10;
+                        s.stats.san -= 3;
+                        const gain = 3 + s.skills.reading.lv;
+                        s.stats.res = Math.min(100, s.stats.res + gain);
+                        const lvUp = addSkillExp(s, "reading", 25);
+                        return {
+                            status: lvUp ? "LVUP" : "OK",
+                            msg: `논문 분석 완료 → 연구 +${gain}%${lvUp ? ` (논문독해 Lv.${s.skills.reading.lv} 달성!)` : ""}`
+                        };
+                    }
+                },
+                {
+                    id: "am_prof",
+                    station: "prof",
+                    emoji: "☕",
+                    title: "교수님 티타임 보고",
+                    skillTag: (s) => `사회/눈치 Lv.${s.skills.social.lv}`,
+                    pills: [
+                        { label: "신뢰 +9", type: "pos" },
+                        { label: "사회 EXP↑", type: "info" },
+                        { label: "-₩4,500", type: "neg" }
+                    ],
+                    traits: { autonomy: -1, ambition: 1, perfection: 0, collab: 2 },
+                    run: (s) => {
+                        if (s.money < 4500) {
+                            s.stats.san -= 5;
+                            return { status: "FAIL", msg: `자금 부족(₩4,500 필요)으로 보고 취소 → 멘탈 -5` };
+                        }
+                        s.money -= 4500;
+                        const gain = 7 + s.skills.social.lv * 2;
+                        s.stats.prof = Math.min(100, s.stats.prof + gain);
+                        const lvUp = addSkillExp(s, "social", 22);
+                        return {
+                            status: lvUp ? "LVUP" : "OK",
+                            msg: `모닝 커피 & 진도 브리핑 → 교수신뢰 +${gain}${lvUp ? ` (사회/눈치 Lv.${s.skills.social.lv}!)` : ""}`
+                        };
+                    }
+                },
+                {
+                    id: "am_sleep",
+                    station: "rest",
+                    emoji: "🛏️",
+                    title: "1교시 휴식 & 늦잠",
+                    skillTag: (s) => `컨디션 회복 루틴`,
+                    pills: [
+                        { label: "체력 +22", type: "pos" },
+                        { label: "멘탈 +10", type: "pos" },
+                        { label: "학점 -0.08", type: "neg" }
+                    ],
+                    traits: { autonomy: 2, ambition: -2, perfection: -1, collab: 0 },
+                    run: (s) => {
+                        s.stats.hp = Math.min(100, s.stats.hp + 22);
+                        s.stats.san = Math.min(100, s.stats.san + 10);
+                        s.stats.gpa = Math.max(0, +(s.stats.gpa - 0.08).toFixed(2));
+                        return { status: "HEAL", msg: `오전 수면 보충 → 체력 +22, 멘탈 +10 (학점 -0.08)` };
+                    }
+                }
+            ],
+            1: [
+                {
+                    id: "pm_exp",
+                    station: "lab",
+                    emoji: "🔬",
+                    title: "메인 실험 / 모델 학습",
+                    skillTag: (s) => `코딩 Lv.${s.skills.coding.lv} · 성공률 ${Math.min(95, 55 + s.skills.coding.lv * 8)}%`,
+                    pills: [
+                        { label: "연구 +8%", type: "pos" },
+                        { label: "코딩 EXP↑", type: "info" },
+                        { label: "체력 -14", type: "neg" }
+                    ],
+                    traits: { autonomy: 1, ambition: 2, perfection: 1, collab: -1 },
+                    run: (s) => {
+                        s.stats.hp -= 14;
+                        s.stats.san -= 5;
+                        const lv = s.skills.coding.lv;
+                        const rate = 0.55 + lv * 0.08;
+                        const roll = Math.random();
+                        const lvUp = addSkillExp(s, "coding", 28);
 
-  <!-- ==================== 5. 엔딩 & 성적표 화면 ==================== -->
-  <div id="ending-screen" class="hidden fixed inset-0 z-50 bg-slate-950/95 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
-    <div id="ending-card" class="max-w-xl w-full bg-slate-900 border border-cyan-500/40 rounded-3xl p-6 sm:p-8 shadow-2xl text-center my-auto">
-      <!-- JS에서 엔딩 내용 렌더링 -->
-    </div>
-  </div>
+                        if (roll < 0.22 + lv * 0.04) {
+                            const gain = 10 + lv * 2;
+                            s.stats.res = Math.min(100, s.stats.res + gain);
+                            s.stats.san = Math.min(100, s.stats.san + 5);
+                            return { status: "CRIT", msg: `실험 대성공! 그래프 우상향 → 연구 +${gain}%${lvUp ? ` (코딩 Lv.${s.skills.coding.lv}!)` : ""}` };
+                        } else if (roll < rate) {
+                            const gain = 6 + lv;
+                            s.stats.res = Math.min(100, s.stats.res + gain);
+                            return { status: "OK", msg: `실험 데이터 확보 완료 → 연구 +${gain}%, 체력 -14` };
+                        } else {
+                            s.stats.san -= 7;
+                            return { status: "FAIL", msg: `런타임 에러 발생! 실험 무효화 → 멘탈 -12, 연구 +0%` };
+                        }
+                    }
+                },
+                {
+                    id: "pm_assist",
+                    station: "prof",
+                    emoji: "🗂️",
+                    title: "사수 선배 실험 보조",
+                    skillTag: (s) => `사회/눈치 Lv.${s.skills.social.lv}`,
+                    pills: [
+                        { label: "신뢰 +7", type: "pos" },
+                        { label: "연구 +2%", type: "pos" },
+                        { label: "멘탈 -7", type: "neg" }
+                    ],
+                    traits: { autonomy: -2, ambition: 0, perfection: 1, collab: 2 },
+                    run: (s) => {
+                        s.stats.hp -= 10;
+                        s.stats.san -= 7;
+                        const trustGain = 6 + s.skills.social.lv;
+                        s.stats.prof = Math.min(100, s.stats.prof + trustGain);
+                        s.stats.res = Math.min(100, s.stats.res + 2);
+                        addSkillExp(s, "social", 24);
+                        return { status: "OK", msg: `데이터 전처리 및 과제 문서 지원 → 신뢰 +${trustGain}, 연구 +2%` };
+                    }
+                },
+                {
+                    id: "pm_seminar",
+                    station: "campus",
+                    emoji: "📊",
+                    title: "랩 세미나 자료 준비",
+                    skillTag: (s) => `독해 Lv.${s.skills.reading.lv} · 코딩 Lv.${s.skills.coding.lv}`,
+                    pills: [
+                        { label: "신뢰 +5", type: "pos" },
+                        { label: "연구 +4%", type: "pos" },
+                        { label: "체력 -11", type: "neg" }
+                    ],
+                    traits: { autonomy: 0, ambition: 1, perfection: 2, collab: 1 },
+                    run: (s) => {
+                        s.stats.hp -= 11;
+                        s.stats.san -= 4;
+                        s.stats.prof = Math.min(100, s.stats.prof + 5);
+                        s.stats.res = Math.min(100, s.stats.res + 4);
+                        addSkillExp(s, "reading", 16);
+                        addSkillExp(s, "coding", 12);
+                        return { status: "OK", msg: `세미나 슬라이드 & 도표 정리 완료 → 신뢰 +5, 연구 +4%` };
+                    }
+                },
+                {
+                    id: "pm_walk",
+                    station: "rest",
+                    emoji: "🌿",
+                    title: "캠퍼스 산책 & 휴식",
+                    skillTag: (s) => `스트레스 해소`,
+                    pills: [
+                        { label: "멘탈 +18", type: "pos" },
+                        { label: "체력 +8", type: "pos" }
+                    ],
+                    traits: { autonomy: 1, ambition: -2, perfection: -2, collab: 0 },
+                    run: (s) => {
+                        s.stats.san = Math.min(100, s.stats.san + 18);
+                        s.stats.hp = Math.min(100, s.stats.hp + 8);
+                        return { status: "HEAL", msg: `야외 산책으로 리프레시 → 멘탈 +18, 체력 +8` };
+                    }
+                }
+            ],
+            2: [
+                {
+                    id: "nt_overtime",
+                    station: "lab",
+                    emoji: "🔥",
+                    title: "심야 랩실 야근 강행",
+                    skillTag: (s) => `코딩 Lv.${s.skills.coding.lv} · 내성 Lv.${s.skills.caffeine.lv}`,
+                    pills: [
+                        { label: "연구 +11%", type: "pos" },
+                        { label: "신뢰 +4", type: "pos" },
+                        { label: "체력 -20", type: "neg" }
+                    ],
+                    traits: { autonomy: 1, ambition: 3, perfection: 2, collab: -1 },
+                    run: (s) => {
+                        s.records.overtime++;
+                        s.stats.hp -= 20;
+                        s.stats.san -= 11;
+                        const gain = 9 + s.skills.coding.lv * 2 + s.skills.caffeine.lv;
+                        s.stats.res = Math.min(100, s.stats.res + gain);
+                        s.stats.prof = Math.min(100, s.stats.prof + 4);
+                        addSkillExp(s, "coding", 24);
+                        addSkillExp(s, "caffeine", 22);
+                        return { status: "CRIT", msg: `야근 #${s.records.overtime} 완료! 연구 +${gain}%, 신뢰 +4, 체력 -20` };
+                    }
+                },
+                {
+                    id: "nt_sleep",
+                    station: "rest",
+                    emoji: "😴",
+                    title: "정시 퇴근 후 숙면",
+                    skillTag: (s) => `생체 리듬 복구`,
+                    pills: [
+                        { label: "체력 +25", type: "pos" },
+                        { label: "멘탈 +15", type: "pos" }
+                    ],
+                    traits: { autonomy: 0, ambition: -2, perfection: -1, collab: 0 },
+                    run: (s) => {
+                        s.stats.hp = Math.min(100, s.stats.hp + 25);
+                        s.stats.san = Math.min(100, s.stats.san + 15);
+                        s.caffeine = Math.max(0, s.caffeine - 25);
+                        return { status: "HEAL", msg: `8시간 숙면 완료 → 체력 +25, 멘탈 +15` };
+                    }
+                },
+                {
+                    id: "nt_tutor",
+                    station: "campus",
+                    emoji: "💰",
+                    title: "야간 코딩 과외 알바",
+                    skillTag: (s) => `연구비/생활비 충당`,
+                    pills: [
+                        { label: "+₩25,000", type: "pos" },
+                        { label: "체력 -14", type: "neg" }
+                    ],
+                    traits: { autonomy: 1, ambition: 0, perfection: -1, collab: 0 },
+                    run: (s) => {
+                        s.money += 25000;
+                        s.stats.hp -= 14;
+                        s.stats.san -= 4;
+                        return { status: "OK", msg: `과외 정산 완료 → 자금 +₩25,000, 체력 -14` };
+                    }
+                },
+                {
+                    id: "nt_social",
+                    station: "rest",
+                    emoji: "🍻",
+                    title: "랩 동기들과 저녁 회식",
+                    skillTag: (s) => `사회/눈치 Lv.${s.skills.social.lv}`,
+                    pills: [
+                        { label: "멘탈 +24", type: "pos" },
+                        { label: "사회 EXP↑", type: "info" },
+                        { label: "-₩15,000", type: "neg" }
+                    ],
+                    traits: { autonomy: 0, ambition: -1, perfection: -1, collab: 3 },
+                    run: (s) => {
+                        if (s.money < 15000) {
+                            s.stats.san -= 5;
+                            return { status: "FAIL", msg: `자금 부족(₩15,000 필요)으로 귀가 → 멘탈 -5` };
+                        }
+                        s.money -= 15000;
+                        s.stats.san = Math.min(100, s.stats.san + 24);
+                        s.stats.hp -= 4;
+                        addSkillExp(s, "social", 25);
+                        return { status: "HEAL", msg: `동기들과 스트레스 해소 → 멘탈 +24, 자금 -₩15,000` };
+                    }
+                }
+            ]
+        };
 
-  <script>
-    // ==================== 게임 상태 관리 ====================
-    const state = {
-      started: false,
-      ended: false,
-      currentWall: 0, // 0: 북(실험대), 1: 동(냉동고), 2: 남(화이트보드&PC), 3: 서(출입문)
-      seconds: 0,
-      timerInterval: null,
-      hintsUsed: 0,
-      hintStepPerPuzzle: {},
-      puzzles: {
-        drawerUnlocked: false,   // 퍼즐 1: 실험노트 날짜(1118)로 서랍 잠금 해제 -> 피펫 & 시약 획득
-        reagentMixed: false,     // 퍼즐 2: 피펫 시약 조합 (500, 200, 50) -> UV 코드 382 발견
-        freezerOpened: false,    // 퍼즐 3: 냉동고 원소번호(111726) 해제
-        sampleBoxOpened: false,  // 퍼즐 4: 냉동고 속 시료함 UV 코드(382) 해제 -> 비상 출입카드 획득
-        monitorDecoded: false    // 퍼즐 5: 모니터 흡광도 그래프 숫자(7429) 확인
-      },
-      inventory: []
-    };
+        // 3. 돌발 인카운터 & 주요 마일스톤 이벤트
+        const ENCOUNTERS = [
+            {
+                emoji: "📱",
+                title: "밤 10시 교수님의 긴급 메시지",
+                desc: "내일 오전 발표 슬라이드에 들어갈 실험 그래프 2장의 축 라벨을 수정해달라는 요청이 왔습니다.",
+                choices: [
+                    {
+                        text: "즉시 노트북을 켜고 30분 만에 수정해 보낸다 (체력 -12, 신뢰 +10)",
+                        apply: (s) => { s.stats.hp -= 12; s.stats.prof += 10; return "즉각 대응으로 교수님 신뢰 +10 상승!"; },
+                        traits: { autonomy: -2, ambition: 1, perfection: 1, collab: 1 }
+                    },
+                    {
+                        text: "내일 오전 8시 30분까지 완벽히 올려드리겠다고 회신한다 (신뢰 +3)",
+                        apply: (s) => { s.stats.prof += 3; return "합리적 일정 조율 완료 (신뢰 +3)"; },
+                        traits: { autonomy: 1, ambition: 0, perfection: 0, collab: 1 }
+                    },
+                    {
+                        cond: (s) => s.skills.social.lv >= 2,
+                        tag: "🗣️ 사회/눈치 Lv.2 특권",
+                        text: "원격 접속으로 3분 만에 수정하고 핵심 요약 코멘트까지 첨부한다 (신뢰 +14, 멘탈 +5)",
+                        apply: (s) => { s.stats.prof += 14; s.stats.san += 5; return "사회성 스킬 발동! 교수님 극찬 (신뢰 +14)"; },
+                        traits: { autonomy: 1, ambition: 1, perfection: 0, collab: 2 }
+                    }
+                ]
+            },
+            {
+                emoji: "💥",
+                title: "공용 GPU 서버 메모리 셧다운",
+                desc: "누군가 배치 사이즈를 과도하게 설정해 공용 학습 서버가 다운되었습니다. 내 실험도 중단된 상태입니다.",
+                choices: [
+                    {
+                        text: "서버실에 내려가 직접 재부팅하고 로그를 복구한다 (체력 -14, 신뢰 +8, 연구 +4%)",
+                        apply: (s) => { s.stats.hp -= 14; s.stats.prof += 8; s.stats.res += 4; return "서버 복구 성공! 연구실 구세주 등극"; },
+                        traits: { autonomy: 2, ambition: 1, perfection: 1, collab: 1 }
+                    },
+                    {
+                        text: "로컬 PC에서 경량 모델 테스트부터 먼저 진행한다 (연구 +3%)",
+                        apply: (s) => { s.stats.res += 3; return "로컬 환경 우회 실험 진행 (연구 +3%)"; },
+                        traits: { autonomy: 1, ambition: 0, perfection: -1, collab: -1 }
+                    },
+                    {
+                        cond: (s) => s.skills.coding.lv >= 2,
+                        tag: "💻 실험/코딩 Lv.2 특권",
+                        text: "체크포인트 자동 복구 스크립트를 실행해 5분 만에 학습을 재개한다 (연구 +9%, 신뢰 +10)",
+                        apply: (s) => { s.stats.res += 9; s.stats.prof += 10; return "코딩 스킬 발동! 손실 0%로 복구 완료"; },
+                        traits: { autonomy: 2, ambition: 2, perfection: 1, collab: 0 }
+                    }
+                ]
+            },
+            {
+                emoji: "🎤",
+                title: "사수 선배의 급병 & 랩미팅 대타 요청",
+                desc: "1시간 뒤 정기 랩미팅에서 선배 대신 이번 주 실험 결과를 요약 발표해달라는 부탁을 받았습니다.",
+                choices: [
+                    {
+                        text: "대본을 빠르게 숙지해 무사히 발표를 마친다 (멘탈 -10, 신뢰 +7)",
+                        apply: (s) => { s.stats.san -= 10; s.stats.prof += 7; return "긴장 속에 발표 완료 (신뢰 +7)"; },
+                        traits: { autonomy: -1, ambition: 0, perfection: 0, collab: 2 }
+                    },
+                    {
+                        cond: (s) => s.skills.reading.lv >= 2,
+                        tag: "📖 논문독해 Lv.2 특권",
+                        text: "핵심 논리를 재구조화해 질문 세례까지 완벽히 방어한다 (신뢰 +15, 멘탈 +5)",
+                        apply: (s) => { s.stats.prof += 15; s.stats.san += 5; return "논문독해 스킬 발동! 교수님 감탄 (신뢰 +15)"; },
+                        traits: { autonomy: 1, ambition: 2, perfection: 1, collab: 1 }
+                    }
+                ]
+            },
+            {
+                emoji: "💡",
+                title: "새로운 알고리즘 경량화 아이디어 포착",
+                desc: "기존 베이스라인 모델의 병목 구간을 해결할 수 있는 새로운 구조가 떠올랐습니다.",
+                choices: [
+                    {
+                        text: "즉시 프로토타입 코드를 작성해 성능을 검증한다 (체력 -12, 연구 +10%)",
+                        apply: (s) => { s.stats.hp -= 12; s.stats.res += 10; return "가설 검증 성공! 연구진척 +10% 도약"; },
+                        traits: { autonomy: 3, ambition: 2, perfection: 1, collab: -1 }
+                    },
+                    {
+                        text: "연구 노트에 정리해 다음 랩미팅에서 교수님께 제안한다 (신뢰 +7, 연구 +4%)",
+                        apply: (s) => { s.stats.prof += 7; s.stats.res += 4; return "체계적 연구 제안으로 신뢰 +7 획득"; },
+                        traits: { autonomy: -1, ambition: 0, perfection: 1, collab: 2 }
+                    }
+                ]
+            },
+            {
+                emoji: "🎁",
+                title: "과제 인건비(학부연구생 장학금) 배정",
+                desc: "교수님이 성실한 연구 참여를 칭찬하시며 이번 달 과제 인건비를 특별 배정해 주셨습니다.",
+                choices: [
+                    {
+                        text: "감사 인사를 드리고 연구에 더욱 매진한다 (자금 +₩40,000, 멘탈 +15)",
+                        apply: (s) => { s.money += 40000; s.stats.san += 15; return "연구 장학금 ₩40,000 입금 완료!"; },
+                        traits: { autonomy: 0, ambition: 1, perfection: 0, collab: 1 }
+                    }
+                ]
+            }
+        ];
 
-    const WALL_NAMES = [
-      "북쪽 벽 (1/4) : 메인 실험대 & 시약 선반",
-      "동쪽 벽 (2/4) : -80℃ 초저온 냉동고 & 주기율표",
-      "남쪽 벽 (3/4) : 교수님 화이트보드 & 분석 PC",
-      "서쪽 벽 (4/4) : 자동 출입문 & 보안 인터폰"
-    ];
+        const MILESTONES = {
+            8: {
+                emoji: "📝",
+                title: "[W08 학사일정] 중간고사 주간 돌입",
+                desc: "학기의 반환점인 중간고사 주간입니다. 전공 시험과 연구 진도 사이의 전략적 선택이 필요합니다.",
+                choices: [
+                    {
+                        text: "밤샘 병행으로 시험과 연구 둘 다 사수한다 (체력 -18, 연구 +8%, 학점 +0.10)",
+                        apply: (s) => { s.stats.hp -= 18; s.stats.res += 8; s.stats.gpa = Math.min(4.5, +(s.stats.gpa + 0.10).toFixed(2)); return "중간고사 & 연구 동시 돌파!"; },
+                        traits: { autonomy: 0, ambition: 3, perfection: 2, collab: 0 }
+                    },
+                    {
+                        text: "교수님께 양해를 구하고 이번 주는 학점 관리에 집중한다 (학점 +0.15, 신뢰 +3)",
+                        apply: (s) => { s.stats.gpa = Math.min(4.5, +(s.stats.gpa + 0.15).toFixed(2)); s.stats.prof += 3; return "학점 집중 전략 성공 (학점 +0.15)"; },
+                        traits: { autonomy: 1, ambition: -1, perfection: 0, collab: 1 }
+                    }
+                ]
+            },
+            12: {
+                emoji: "📨",
+                title: "[W12 학사일정] 국내 학술대회 논문 투고 마감",
+                desc: "그동안 축적한 실험 데이터를 바탕으로 학술대회 논문을 투고할 시점입니다.",
+                choices: [
+                    {
+                        text: "1저자 포스터 논문을 단독 투고한다 (연구 +12%, 신뢰 +15, 체력 -15)",
+                        apply: (s) => { s.stats.res += 12; s.stats.prof += 15; s.stats.hp -= 15; return "1저자 논문 투고 완료! 연구진척 대폭 상승"; },
+                        traits: { autonomy: 2, ambition: 3, perfection: 1, collab: 0 }
+                    },
+                    {
+                        text: "선배 논문의 공동저자로 참여해 실험 파트를 책임진다 (연구 +6%, 신뢰 +10)",
+                        apply: (s) => { s.stats.res += 6; s.stats.prof += 10; return "공저자 투고 완료! 안정적 실적 확보"; },
+                        traits: { autonomy: -1, ambition: 1, perfection: 1, collab: 2 }
+                    }
+                ]
+            }
+        };
 
-    const ITEM_DB = {
-      notebook: {
-        id: "notebook",
-        name: "선배의 실험노트",
-        icon: "📓",
-        desc: "하선배가 쓰던 실험노트. 매주 화요일마다 랩미팅 겸 정기 샘플링을 진행한 기록이 적혀 있다. (11/04, 11/11, [잉크 번짐], 11/25)"
-      },
-      pipette: {
-        id: "pipette",
-        name: "마이크로피펫 & 시약",
-        icon: "🧪",
-        desc: "정밀 마이크로피펫과 Buffer A, Enzyme B, Substrate C 시약 3종. 정확한 부피로 섞으면 발색 반응이 일어난다."
-      },
-      uvNote: {
-        id: "uvNote",
-        name: "발색 시약 UV 메모",
-        icon: "🔦",
-        desc: "시약 튜브 라벨에서 형광으로 떠오른 3자리 숫자: [ 3 - 8 - 2 ]. 초저온 냉동고 내부 보관함 잠금번호인 듯하다."
-      },
-      periodicMemo: {
-        id: "periodicMemo",
-        name: "원소기호 메모",
-        icon: "⚛️",
-        desc: "냉동고 위 시약병 순서: Na(나트륨=11), Cl(염소=17), Fe(철=26)."
-      },
-      keycard: {
-        id: "keycard",
-        name: "비상 출입카드",
-        icon: "💳",
-        desc: "시료함 안에서 찾은 연구실 비상 출입카드! 서쪽 벽 자동문 리더기에 태그할 수 있다."
-      }
-    };
+        // 4. 게임 상태 관리
+        let state = {};
 
-    // ==================== 게임 시작 및 타이머 ====================
-    function startGame() {
-      document.getElementById("intro-screen").classList.add("hidden");
-      const gameScreen = document.getElementById("game-screen");
-      gameScreen.classList.remove("hidden");
-      gameScreen.classList.add("flex");
+        function createInitialState(name, preset) {
+            state = {
+                name: name || "김연구",
+                week: 1,
+                slot: 0, // 0: 오전, 1: 오후, 2: 심야
+                turns: 0,
+                station: "lab",
+                money: 30000,
+                caffeine: 0,
+                stats: {
+                    hp: 80,
+                    san: 80,
+                    prof: 40,
+                    res: 0,
+                    gpa: 3.80
+                },
+                skills: {
+                    coding: { name: "실험/코딩", lv: 1, exp: 0 },
+                    reading: { name: "논문독해", lv: 1, exp: 0 },
+                    social: { name: "사회/눈치", lv: 1, exp: 0 },
+                    caffeine: { name: "카페인내성", lv: 1, exp: 0 }
+                },
+                inventory: {
+                    americano: 1,
+                    monster: 0,
+                    bento: 1,
+                    gpt: 0
+                },
+                traits: {
+                    autonomy: 0,
+                    ambition: 0,
+                    perfection: 0,
+                    collab: 0
+                },
+                records: {
+                    overtime: 0,
+                    coffee: 0
+                },
+                logs: [],
+                triggeredMilestones: {},
+                failReason: null
+            };
 
-      state.started = true;
-      renderWall();
-      renderInventory();
-
-      state.timerInterval = setInterval(() => {
-        if (!state.ended) {
-          state.seconds++;
-          document.getElementById("timer-display").textContent = formatTime(state.seconds);
+            if (preset === "coder") {
+                state.skills.coding.lv = 2;
+                state.inventory.americano += 2;
+            } else if (preset === "bookworm") {
+                state.skills.reading.lv = 2;
+                state.stats.gpa = 4.20;
+            } else if (preset === "social") {
+                state.skills.social.lv = 2;
+                state.stats.prof += 10;
+            } else if (preset === "rich") {
+                state.money += 50000;
+                state.skills.caffeine.lv = 2;
+            }
         }
-      }, 1000);
-    }
 
-    function formatTime(sec) {
-      const m = String(Math.floor(sec / 60)).padStart(2, "0");
-      const s = String(sec % 60).padStart(2, "0");
-      return `${m}:${s}`;
-    }
-
-    function showToast(msg) {
-      const toast = document.getElementById("status-toast");
-      toast.textContent = msg;
-    }
-
-    function updateProgress() {
-      const solvedCount = Object.values(state.puzzles).filter(Boolean).length;
-      document.getElementById("progress-display").textContent = `${solvedCount} / 5 퍼즐`;
-    }
-
-    function addItem(itemId) {
-      if (!state.inventory.includes(itemId)) {
-        state.inventory.push(itemId);
-        renderInventory();
-      }
-    }
-
-    // ==================== 4면 벽 회전 ====================
-    function changeWall(dir) {
-      state.currentWall = (state.currentWall + dir + 4) % 4;
-      renderWall();
-    }
-
-    function setWall(idx) {
-      state.currentWall = idx;
-      renderWall();
-    }
-
-    document.addEventListener("keydown", (e) => {
-      if (!state.started || state.ended) return;
-      if (!document.getElementById("modal-overlay").classList.contains("hidden")) return;
-      if (!document.getElementById("kakao-modal").classList.contains("hidden")) return;
-
-      if (e.key === "ArrowLeft") changeWall(-1);
-      if (e.key === "ArrowRight") changeWall(1);
-    });
-
-    // ==================== 벽면 SVG 일러스트 렌더링 ====================
-    function renderWall() {
-      document.getElementById("wall-title").textContent = WALL_NAMES[state.currentWall];
-      for (let i = 0; i < 4; i++) {
-        const dot = document.getElementById(`dot-${i}`);
-        dot.className = i === state.currentWall
-          ? "w-3.5 h-3.5 rounded-full bg-cyan-400 shadow shadow-cyan-400/50 transition"
-          : "w-2.5 h-2.5 rounded-full bg-slate-600 hover:bg-slate-400 transition";
-      }
-
-      const vp = document.getElementById("wall-viewport");
-
-      if (state.currentWall === 0) {
-        // 북쪽 벽: 메인 실험대 (실험노트, 잠긴 시약 서랍, 피펫 거치대, 밤샘 실험 PCR 기기)
-        vp.innerHTML = `
-          <svg viewBox="0 0 800 440" class="w-full max-w-4xl h-auto rounded-2xl shadow-inner bg-slate-950 border border-slate-800">
-            <defs>
-              <linearGradient id="wallGrad1" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#0f172a"/>
-                <stop offset="100%" stop-color="#1e293b"/>
-              </linearGradient>
-            </defs>
-            <rect width="800" height="440" fill="url(#wallGrad1)"/>
-            <!-- 상단 시약 선반 -->
-            <rect x="90" y="55" width="620" height="14" rx="4" fill="#334155"/>
-            <rect x="130" y="25" width="26" height="30" rx="4" fill="#06b6d4" opacity="0.8"/>
-            <rect x="165" y="20" width="30" height="35" rx="4" fill="#10b981" opacity="0.8"/>
-            <rect x="205" y="28" width="24" height="27" rx="4" fill="#f59e0b" opacity="0.8"/>
-            <text x="400" y="45" fill="#94a3b8" font-size="13" text-anchor="middle" font-weight="bold">BIOCHEMISTRY BENCH #01</text>
-
-            <!-- 실험대 상판 -->
-            <rect x="60" y="250" width="680" height="22" rx="6" fill="#475569"/>
-            <rect x="80" y="272" width="640" height="145" fill="#1e293b" stroke="#334155" stroke-width="2"/>
-
-            <!-- 오브젝트 1: 선배의 실험노트 -->
-            <g onclick="inspectNotebook()" class="hotspot">
-              <rect x="120" y="205" width="115" height="45" rx="6" fill="#f8fafc" stroke="#38bdf8" stroke-width="2"/>
-              <rect x="120" y="205" width="16" height="45" rx="3" fill="#0284c7"/>
-              <line x1="146" y1="220" x2="220" y2="220" stroke="#64748b" stroke-width="2"/>
-              <line x1="146" y1="232" x2="205" y2="232" stroke="#94a3b8" stroke-width="2"/>
-              <rect x="122" y="175" width="110" height="22" rx="11" fill="#0f172a" stroke="#38bdf8" stroke-width="1"/>
-              <text x="177" y="190" fill="#38bdf8" font-size="11" text-anchor="middle" font-weight="bold">📓 실험노트</text>
-            </g>
-
-            <!-- 오브젝트 2: 잠긴 시약/피펫 서랍 -->
-            <g onclick="inspectDrawer()" class="hotspot">
-              <rect x="115" y="292" width="220" height="105" rx="8" fill="#0f172a" stroke="${state.puzzles.drawerUnlocked ? '#10b981' : '#f59e0b'}" stroke-width="2.5"/>
-              <rect x="195" y="325" width="60" height="32" rx="6" fill="#1e293b" stroke="${state.puzzles.drawerUnlocked ? '#10b981' : '#f59e0b'}" stroke-width="2"/>
-              <text x="225" y="346" fill="${state.puzzles.drawerUnlocked ? '#34d399' : '#fbbf24'}" font-size="13" text-anchor="middle" font-weight="bold">
-                ${state.puzzles.drawerUnlocked ? 'OPEN' : '🔒 4자리'}
-              </text>
-              <text x="225" y="382" fill="#cbd5e1" font-size="12" text-anchor="middle">시약 & 피펫 보관 서랍</text>
-            </g>
-
-            <!-- 오브젝트 3: 피펫 & 시약 혼합 워크스테이션 -->
-            <g onclick="openPipettePuzzle()" class="hotspot">
-              <rect x="315" y="155" width="175" height="95" rx="12" fill="#0f172a" stroke="${state.puzzles.reagentMixed ? '#10b981' : '#22d3ee'}" stroke-width="2"/>
-              <!-- 시약병 3개 -->
-              <rect x="340" y="195" width="24" height="42" rx="4" fill="#38bdf8"/>
-              <rect x="374" y="195" width="24" height="42" rx="4" fill="#a855f7"/>
-              <rect x="408" y="195" width="24" height="42" rx="4" fill="#f59e0b"/>
-              <!-- 피펫 -->
-              <rect x="452" y="172" width="12" height="65" rx="4" fill="#e2e8f0"/>
-              <polygon points="454,237 462,237 458,248" fill="#38bdf8"/>
-              <rect x="332" y="125" width="140" height="22" rx="11" fill="#0f172a" stroke="#22d3ee" stroke-width="1"/>
-              <text x="402" y="140" fill="#22d3ee" font-size="11" text-anchor="middle" font-weight="bold">🧪 시약 & 피펫 조합대</text>
-            </g>
-
-            <!-- 오브젝트 4: PCR 머신 & 커피머신 (엔딩 3 트리거 가능) -->
-            <g onclick="inspectPCRMachine()" class="hotspot">
-              <rect x="535" y="160" width="155" height="90" rx="10" fill="#1e293b" stroke="#94a3b8" stroke-width="2"/>
-              <rect x="552" y="175" width="75" height="40" rx="4" fill="#064e3b" stroke="#10b981" stroke-width="1.5"/>
-              <text x="589" y="199" fill="#34d399" font-size="11" font-family="monospace" text-anchor="middle">PCR READY</text>
-              <circle cx="655" cy="195" r="14" fill="#334155" stroke="#64748b" stroke-width="2"/>
-              <rect x="542" y="128" width="140" height="22" rx="11" fill="#0f172a" stroke="#94a3b8" stroke-width="1"/>
-              <text x="612" y="143" fill="#e2e8f0" font-size="11" text-anchor="middle" font-weight="bold">🧬 PCR 장비 & 믹스커피</text>
-            </g>
-          </svg>
-        `;
-      } else if (state.currentWall === 1) {
-        // 동쪽 벽: -80℃ 초저온 냉동고 & 주기율표 포스터
-        vp.innerHTML = `
-          <svg viewBox="0 0 800 440" class="w-full max-w-4xl h-auto rounded-2xl shadow-inner bg-slate-950 border border-slate-800">
-            <rect width="800" height="440" fill="#0f172a"/>
-            <!-- 바닥 라인 -->
-            <rect x="0" y="395" width="800" height="45" fill="#1e293b"/>
-
-            <!-- 오브젝트 1: 대형 주기율표 브로마이드 -->
-            <g onclick="inspectPeriodicTable()" class="hotspot">
-              <rect x="75" y="65" width="310" height="210" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="2.5"/>
-              <text x="230" y="95" fill="#38bdf8" font-size="15" font-weight="bold" text-anchor="middle">PERIODIC TABLE OF ELEMENTS</text>
-              <!-- 미니 원소 타일들 -->
-              <g font-family="monospace" font-size="11" text-anchor="middle">
-                <rect x="95" y="115" width="44" height="44" rx="5" fill="#0f172a" stroke="#38bdf8"/><text x="117" y="133" fill="#94a3b8">2</text><text x="117" y="150" fill="#fff" font-weight="bold">He</text>
-                <rect x="148" y="115" width="44" height="44" rx="5" fill="#0f172a" stroke="#38bdf8"/><text x="170" y="133" fill="#94a3b8">3</text><text x="170" y="150" fill="#fff" font-weight="bold">Li</text>
-                <rect x="201" y="115" width="44" height="44" rx="5" fill="#0f172a" stroke="#38bdf8"/><text x="223" y="133" fill="#94a3b8">8</text><text x="223" y="150" fill="#fff" font-weight="bold">O</text>
-                <rect x="254" y="115" width="44" height="44" rx="5" fill="#0f172a" stroke="#f59e0b"/><text x="276" y="133" fill="#fbbf24">11</text><text x="276" y="150" fill="#fff" font-weight="bold">Na</text>
-                <rect x="307" y="115" width="44" height="44" rx="5" fill="#0f172a" stroke="#f59e0b"/><text x="329" y="133" fill="#fbbf24">17</text><text x="329" y="150" fill="#fff" font-weight="bold">Cl</text>
-
-                <rect x="95" y="170" width="44" height="44" rx="5" fill="#0f172a" stroke="#64748b"/><text x="117" y="188" fill="#94a3b8">19</text><text x="117" y="205" fill="#fff" font-weight="bold">K</text>
-                <rect x="148" y="170" width="44" height="44" rx="5" fill="#0f172a" stroke="#64748b"/><text x="170" y="188" fill="#94a3b8">20</text><text x="170" y="205" fill="#fff" font-weight="bold">Ca</text>
-                <rect x="201" y="170" width="44" height="44" rx="5" fill="#0f172a" stroke="#f59e0b"/><text x="223" y="188" fill="#fbbf24">26</text><text x="223" y="205" fill="#fff" font-weight="bold">Fe</text>
-                <rect x="254" y="170" width="44" height="44" rx="5" fill="#0f172a" stroke="#64748b"/><text x="276" y="188" fill="#94a3b8">29</text><text x="276" y="205" fill="#fff" font-weight="bold">Cu</text>
-                <rect x="307" y="170" width="44" height="44" rx="5" fill="#0f172a" stroke="#64748b"/><text x="329" y="188" fill="#94a3b8">47</text><text x="329" y="205" fill="#fff" font-weight="bold">Ag</text>
-              </g>
-              <text x="230" y="252" fill="#7dd3fc" font-size="12" text-anchor="middle">🔍 클릭하여 주기율표 크게 보기</text>
-            </g>
-
-            <!-- 오브젝트 2: -80℃ 초저온 냉동고 -->
-            <g onclick="inspectFreezer()" class="hotspot">
-              <!-- 냉동고 본체 -->
-              <rect x="455" y="95" width="245" height="300" rx="14" fill="#e2e8f0" stroke="${state.puzzles.freezerOpened ? '#10b981' : '#38bdf8'}" stroke-width="3.5"/>
-              <rect x="470" y="112" width="215" height="145" rx="8" fill="#cbd5e1"/>
-              <rect x="470" y="268" width="215" height="112" rx="8" fill="#cbd5e1"/>
-
-              <!-- 냉동고 위 시약병 3개 (Na, Cl, Fe) -->
-              <g>
-                <rect x="485" y="52" width="38" height="43" rx="5" fill="#0284c7" stroke="#bae6fd" stroke-width="1.5"/>
-                <text x="504" y="79" fill="#fff" font-size="13" font-weight="bold" text-anchor="middle">Na</text>
-
-                <rect x="535" y="52" width="38" height="43" rx="5" fill="#059669" stroke="#a7f3d0" stroke-width="1.5"/>
-                <text x="554" y="79" fill="#fff" font-size="13" font-weight="bold" text-anchor="middle">Cl</text>
-
-                <rect x="585" y="52" width="38" height="43" rx="5" fill="#d97706" stroke="#fde68a" stroke-width="1.5"/>
-                <text x="604" y="79" fill="#fff" font-size="13" font-weight="bold" text-anchor="middle">Fe</text>
-              </g>
-
-              <!-- 디지털 온도 표시창 -->
-              <rect x="490" y="130" width="120" height="38" rx="6" fill="#090d16"/>
-              <text x="550" y="155" fill="#22d3ee" font-family="monospace" font-size="18" font-weight="bold" text-anchor="middle">-80.0 °C</text>
-
-              <!-- 손잡이 & 키패드 -->
-              <rect x="645" y="185" width="16" height="85" rx="6" fill="#334155"/>
-              <rect x="500" y="195" width="110" height="42" rx="6" fill="#0f172a" stroke="${state.puzzles.freezerOpened ? '#10b981' : '#f59e0b'}" stroke-width="2"/>
-              <text x="555" y="221" fill="${state.puzzles.freezerOpened ? '#34d399' : '#fbbf24'}" font-size="12" font-weight="bold" text-anchor="middle">
-                ${state.puzzles.freezerOpened ? 'UNLOCKED' : '🔒 6자리 코드'}
-              </text>
-            </g>
-          </svg>
-        `;
-      } else if (state.currentWall === 2) {
-        // 남쪽 벽: 교수님 화이트보드 & 분석 PC 모니터
-        vp.innerHTML = `
-          <svg viewBox="0 0 800 440" class="w-full max-w-4xl h-auto rounded-2xl shadow-inner bg-slate-950 border border-slate-800">
-            <rect width="800" height="440" fill="#0f172a"/>
-            <!-- 책상 -->
-            <rect x="440" y="295" width="310" height="18" rx="5" fill="#475569"/>
-            <rect x="465" y="313" width="260" height="110" fill="#1e293b"/>
-
-            <!-- 오브젝트 1: 교수님 화이트보드 -->
-            <g onclick="inspectWhiteboard()" class="hotspot">
-              <rect x="55" y="55" width="355" height="235" rx="10" fill="#f8fafc" stroke="#38bdf8" stroke-width="4"/>
-              <text x="232" y="88" fill="#0f172a" font-size="15" font-weight="900" text-anchor="middle">📌 지난 랩미팅 메모 (교수님 필기)</text>
-              <line x1="75" y1="100" x2="390" y2="100" stroke="#cbd5e1" stroke-width="2"/>
-
-              <text x="80" y="130" fill="#1e293b" font-size="13" font-weight="bold">1. 발색 시약 최적 비율 (금요일까지 완료):</text>
-              <text x="95" y="152" fill="#0284c7" font-size="13" font-weight="bold">Buffer A: 500 µL / Enzyme B: 200 µL / Sub C: 50 µL</text>
-
-              <text x="80" y="185" fill="#1e293b" font-size="13" font-weight="bold">2. -80℃ 냉동고 잠금 규칙:</text>
-              <text x="95" y="207" fill="#b45309" font-size="13" font-weight="bold">냉동고 위 시약 3병의 [원자번호] 순서대로!</text>
-
-              <text x="80" y="240" fill="#be123c" font-size="13" font-weight="bold">3. 출입문 마스터 PIN = PC 흡광도 그래프의 4자리 숫자</text>
-              <text x="232" y="275" fill="#64748b" font-size="11" text-anchor="middle">🔍 클릭하여 화이트보드 확대</text>
-            </g>
-
-            <!-- 오브젝트 2: 분석 PC 모니터 -->
-            <g onclick="inspectMonitor()" class="hotspot">
-              <!-- 모니터 베젤 -->
-              <rect x="465" y="105" width="260" height="165" rx="12" fill="#1e293b" stroke="#22d3ee" stroke-width="3"/>
-              <rect x="480" y="120" width="230" height="130" rx="6" fill="#020617"/>
-              <!-- 스탠드 -->
-              <rect x="580" y="270" width="30" height="25" fill="#64748b"/>
-              <rect x="550" y="290" width="90" height="8" rx="4" fill="#94a3b8"/>
-
-              <!-- 미니 그래프 미리보기 -->
-              <polyline points="495,155 525,155 508,215" fill="none" stroke="#22d3ee" stroke-width="3"/>
-              <polyline points="555,155 545,190 575,190 575,155 575,215" fill="none" stroke="#34d399" stroke-width="3"/>
-              <text x="595" y="242" fill="#38bdf8" font-size="11" text-anchor="middle" font-weight="bold">📊 클릭하여 흡광도 데이터 분석</text>
-            </g>
-          </svg>
-        `;
-      } else {
-        // 서쪽 벽: 자동 출입문, 도어락 키패드 & 카드리더기, 경비실 비상 인터폰
-        vp.innerHTML = `
-          <svg viewBox="0 0 800 440" class="w-full max-w-4xl h-auto rounded-2xl shadow-inner bg-slate-950 border border-slate-800">
-            <rect width="800" height="440" fill="#0f172a"/>
-            <!-- 비상구 유도등 -->
-            <rect x="335" y="22" width="130" height="34" rx="6" fill="#059669" stroke="#34d399" stroke-width="2"/>
-            <text x="400" y="44" fill="#ffffff" font-size="14" font-weight="900" text-anchor="middle">EXIT 비상구</text>
-
-            <!-- 자동 출입문 -->
-            <rect x="245" y="70" width="310" height="345" rx="8" fill="#1e293b" stroke="#475569" stroke-width="4"/>
-            <line x1="400" y1="70" x2="400" y2="415" stroke="#0f172a" stroke-width="4"/>
-            <!-- 문 유리창 -->
-            <rect x="275" y="105" width="95" height="150" rx="6" fill="#020617" stroke="#334155" stroke-width="2"/>
-            <rect x="430" y="105" width="95" height="150" rx="6" fill="#020617" stroke="#334155" stroke-width="2"/>
-            <text x="400" y="320" fill="#94a3b8" font-size="14" font-weight="bold" text-anchor="middle">AUTO DOOR (LOCKED)</text>
-
-            <!-- 오브젝트 1: 경비실 호출 비상 인터폰 (엔딩 2 트리거) -->
-            <g onclick="inspectIntercom()" class="hotspot">
-              <rect x="105" y="175" width="95" height="140" rx="12" fill="#1e293b" stroke="#f43f5e" stroke-width="2.5"/>
-              <circle cx="152" cy="215" r="18" fill="#0f172a" stroke="#64748b" stroke-width="2"/>
-              <rect x="122" y="250" width="60" height="36" rx="8" fill="#e11d48"/>
-              <text x="152" y="272" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle">경비실 호출</text>
-              <text x="152" y="335" fill="#fda4af" font-size="11" text-anchor="middle">📞 비상 인터폰</text>
-            </g>
-
-            <!-- 오브젝트 2: 도어락 마스터 키패드 & 카드 리더기 (엔딩 1 탈출) -->
-            <g onclick="inspectDoorLock()" class="hotspot">
-              <rect x="595" y="165" width="115" height="175" rx="14" fill="#0f172a" stroke="#22d3ee" stroke-width="3"/>
-              <rect x="612" y="182" width="81" height="30" rx="5" fill="#064e3b"/>
-              <text x="652" y="202" fill="#34d399" font-family="monospace" font-size="12" font-weight="bold" text-anchor="middle">CARD + PIN</text>
-              <!-- 카드 태그 영역 -->
-              <rect x="615" y="222" width="75" height="45" rx="6" fill="#1e293b" stroke="#38bdf8" stroke-dasharray="4 2"/>
-              <text x="652" y="249" fill="#7dd3fc" font-size="11" font-weight="bold" text-anchor="middle">💳 CARD TAG</text>
-              <!-- 키패드 버튼 표현 -->
-              <rect x="615" y="278" width="75" height="45" rx="6" fill="#1e293b"/>
-              <text x="652" y="305" fill="#e2e8f0" font-size="12" font-weight="bold" text-anchor="middle">🔢 4자리 PIN</text>
-              <text x="652" y="360" fill="#22d3ee" font-size="12" font-weight="bold" text-anchor="middle">🚪 출입문 잠금장치</text>
-            </g>
-          </svg>
-        `;
-      }
-    }
-
-    // ==================== 인벤토리 렌더링 ====================
-    function renderInventory() {
-      const container = document.getElementById("inventory-slots");
-      document.getElementById("inventory-count").textContent = `${state.inventory.length} / 5 보유`;
-      let html = "";
-      for (let i = 0; i < 5; i++) {
-        const itemId = state.inventory[i];
-        if (itemId) {
-          const item = ITEM_DB[itemId];
-          html += `
-            <button onclick="inspectInventoryItem('${itemId}')" class="flex flex-col items-center justify-center p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-cyan-500/40 transition text-center group">
-              <span class="text-2xl mb-1 group-hover:scale-110 transition">${item.icon}</span>
-              <span class="text-[11px] sm:text-xs font-bold text-slate-200 line-clamp-1">${item.name}</span>
-            </button>
-          `;
-        } else {
-          html += `
-            <div class="flex flex-col items-center justify-center p-2.5 rounded-xl bg-slate-950/60 border border-slate-800/80 text-slate-600">
-              <span class="text-xl mb-1">·</span>
-              <span class="text-[11px]">빈 슬롯</span>
-            </div>
-          `;
+        function addSkillExp(s, key, amount) {
+            const sk = s.skills[key];
+            sk.exp += amount;
+            const req = sk.lv * 50;
+            if (sk.exp >= req) {
+                sk.exp -= req;
+                sk.lv++;
+                return true;
+            }
+            return false;
         }
-      }
-      container.innerHTML = html;
-    }
 
-    function inspectInventoryItem(itemId) {
-      const item = ITEM_DB[itemId];
-      openModal(`
-        <div class="text-center space-y-4">
-          <div class="text-5xl">${item.icon}</div>
-          <h3 class="text-xl font-black text-cyan-300">${item.name}</h3>
-          <p class="text-sm sm:text-base text-slate-300 bg-slate-950 p-4 rounded-2xl border border-slate-800 leading-relaxed">
-            ${item.desc}
-          </p>
-        </div>
-      `);
-    }
-
-    // ==================== 모달 제어 ====================
-    function openModal(html) {
-      document.getElementById("modal-content").innerHTML = html;
-      document.getElementById("modal-overlay").classList.remove("hidden");
-    }
-
-    function closeModal() {
-      document.getElementById("modal-overlay").classList.add("hidden");
-    }
-
-    // ==================== 퍼즐 1: 선배의 실험노트 & 시약 서랍 ====================
-    function inspectNotebook() {
-      addItem("notebook");
-      openModal(`
-        <div class="space-y-4">
-          <div class="flex items-center gap-2 text-cyan-400 font-bold text-sm">
-            <span>📓 ITEM ACQUIRED</span>
-            <span>· 선배의 실험노트를 가방에 넣었습니다</span>
-          </div>
-          <h3 class="text-xl font-black text-white">하선배의 정기 샘플링 실험노트</h3>
-          <div class="bg-[#fefce8] text-slate-900 rounded-2xl p-5 space-y-3 border-2 border-amber-300 shadow-inner">
-            <p class="text-xs font-bold text-amber-800">[규칙] 매주 화요일 랩미팅 직후 정기 배양 샘플링 실시</p>
-            <div class="grid grid-cols-2 gap-2 font-mono-lab text-sm">
-              <div class="p-2.5 bg-white rounded-lg border border-amber-200">1주차: <strong>11 / 04</strong> (화) - 완료</div>
-              <div class="p-2.5 bg-white rounded-lg border border-amber-200">2주차: <strong>11 / 11</strong> (화) - 완료</div>
-              <div class="p-2.5 bg-rose-100 rounded-lg border border-rose-300 text-rose-800">3주차: <strong>[시약 얼룩으로 지워짐]</strong></div>
-              <div class="p-2.5 bg-white rounded-lg border border-amber-200">4주차: <strong>11 / 25</strong> (화) - 완료</div>
-            </div>
-            <p class="text-xs text-slate-600 pt-1">※ 서랍 잠금장치에는 3주차 실험 날짜 4자리(MMDD)를 설정해 두었음.</p>
-          </div>
-        </div>
-      `);
-    }
-
-    function inspectDrawer() {
-      if (state.puzzles.drawerUnlocked) {
-        openModal(`
-          <div class="text-center space-y-3">
-            <div class="text-4xl">🔓</div>
-            <h3 class="text-xl font-bold text-emerald-400">이미 열린 서랍입니다</h3>
-            <p class="text-sm text-slate-300">서랍에서 꺼낸 <strong>마이크로피펫 & 시약</strong>으로 중앙 조합대에서 실험을 진행할 수 있습니다.</p>
-          </div>
-        `);
-        return;
-      }
-
-      openModal(`
-        <div class="space-y-4">
-          <h3 class="text-xl font-black text-amber-300">🔒 시약 & 피펫 보관 서랍</h3>
-          <p class="text-sm text-slate-300">4자리 숫자 비밀번호가 걸려 있습니다. 실험노트에서 지워진 3주차 날짜(MMDD)를 입력하세요.</p>
-          <div class="flex gap-2 justify-center my-4">
-            <input id="drawer-code-input" type="text" maxlength="4" placeholder="0000"
-              class="w-40 text-center font-mono-lab text-2xl font-bold tracking-widest py-3 rounded-xl bg-slate-950 border border-slate-700 text-cyan-300 focus:outline-none focus:border-cyan-400" />
-          </div>
-          <button onclick="checkDrawerCode()" class="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black transition">
-            잠금 해제
-          </button>
-        </div>
-      `);
-    }
-
-    function checkDrawerCode() {
-      const input = document.getElementById("drawer-code-input");
-      if (input.value.trim() === "1118") {
-        state.puzzles.drawerUnlocked = true;
-        addItem("pipette");
-        updateProgress();
-        renderWall();
-        showToast("🎉 서랍 잠금 해제! [마이크로피펫 & 시약]을 획득했습니다.");
-        openModal(`
-          <div class="text-center space-y-4">
-            <div class="text-5xl">🧪</div>
-            <h3 class="text-xl font-black text-emerald-400">서랍 잠금 해제 성공! (1118)</h3>
-            <p class="text-sm text-slate-300">서랍 안에서 <strong>마이크로피펫과 3종의 발색 시약(Buffer A, Enzyme B, Substrate C)</strong>을 획득했습니다!</p>
-            <button onclick="openPipettePuzzle()" class="w-full py-3 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold">
-              바로 피펫 시약 조합하러 가기 →
-            </button>
-          </div>
-        `);
-      } else {
-        input.classList.add("animate-shake", "border-rose-500");
-        setTimeout(() => input.classList.remove("animate-shake", "border-rose-500"), 400);
-        showToast("❌ 비밀번호가 틀렸습니다. 11/11의 일주일 뒤 화요일 날짜는?");
-      }
-    }
-
-    // ==================== 퍼즐 2: 마이크로피펫 & 시약 부피 조합 ====================
-    function openPipettePuzzle() {
-      if (!state.puzzles.drawerUnlocked) {
-        openModal(`
-          <div class="text-center space-y-3">
-            <div class="text-4xl">🔒</div>
-            <h3 class="text-lg font-bold text-amber-300">피펫과 시약이 잠겨 있습니다</h3>
-            <p class="text-sm text-slate-300">먼저 실험대 왼쪽 아래의 <strong>시약 & 피펫 보관 서랍</strong>을 열어야 합니다.</p>
-          </div>
-        `);
-        return;
-      }
-
-      if (state.puzzles.reagentMixed) {
-        openModal(`
-          <div class="text-center space-y-4">
-            <div class="text-5xl">✨</div>
-            <h3 class="text-xl font-black text-emerald-400">발색 반응 완료!</h3>
-            <p class="text-sm text-slate-300">에메랄드빛으로 빛나는 튜브 라벨에 선명한 숫자가 떠올라 있습니다:</p>
-            <div class="py-3 px-6 rounded-2xl bg-slate-950 border border-emerald-500/40 font-mono-lab text-3xl font-black text-cyan-300 tracking-widest">
-              3 - 8 - 2
-            </div>
-          </div>
-        `);
-        return;
-      }
-
-      openModal(`
-        <div class="space-y-4">
-          <h3 class="text-xl font-black text-cyan-300">🧪 마이크로피펫 시약 정밀 조합</h3>
-          <p class="text-xs sm:text-sm text-slate-300">남쪽 벽 <strong>교수님 화이트보드</strong>에 적힌 최적 비율대로 3가지 시약을 정확히 분주해 혼합하세요.</p>
-
-          <div class="space-y-3 bg-slate-950 p-4 rounded-2xl border border-slate-800">
-            <div>
-              <div class="flex justify-between text-xs font-bold mb-1">
-                <span class="text-sky-400">Buffer A (완충액)</span>
-                <span id="val-a" class="font-mono-lab text-white">100 µL</span>
-              </div>
-              <input id="range-a" type="range" min="0" max="1000" step="50" value="100"
-                oninput="document.getElementById('val-a').textContent = this.value + ' µL'"
-                class="w-full accent-sky-400" />
-            </div>
-
-            <div>
-              <div class="flex justify-between text-xs font-bold mb-1">
-                <span class="text-purple-400">Enzyme B (효소액)</span>
-                <span id="val-b" class="font-mono-lab text-white">100 µL</span>
-              </div>
-              <input id="range-b" type="range" min="0" max="500" step="50" value="100"
-                oninput="document.getElementById('val-b').textContent = this.value + ' µL'"
-                class="w-full accent-purple-400" />
-            </div>
-
-            <div>
-              <div class="flex justify-between text-xs font-bold mb-1">
-                <span class="text-amber-400">Substrate C (기질액)</span>
-                <span id="val-c" class="font-mono-lab text-white">100 µL</span>
-              </div>
-              <input id="range-c" type="range" min="0" max="300" step="25" value="100"
-                oninput="document.getElementById('val-c').textContent = this.value + ' µL'"
-                class="w-full accent-amber-400" />
-            </div>
-          </div>
-
-          <div id="mix-result-box" class="text-center text-xs text-slate-400">
-            현재 용액 상태: 투명함 (반응 없음)
-          </div>
-
-          <button onclick="mixReagents()" class="w-full py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-emerald-500 text-slate-950 font-black shadow-lg">
-            피펫팅 후 볼텍싱(혼합)하기
-          </button>
-        </div>
-      `);
-    }
-
-    function mixReagents() {
-      const a = Number(document.getElementById("range-a").value);
-      const b = Number(document.getElementById("range-b").value);
-      const c = Number(document.getElementById("range-c").value);
-      const box = document.getElementById("mix-result-box");
-
-      if (a === 500 && b === 200 && c === 50) {
-        state.puzzles.reagentMixed = true;
-        addItem("uvNote");
-        updateProgress();
-        renderWall();
-        showToast("✨ 발색 반응 성공! 숨겨진 코드 [382]를 발견했습니다.");
-        openPipettePuzzle();
-      } else {
-        box.innerHTML = `<span class="text-rose-400 font-bold">⚠️ 비율 불일치! 용액이 탁해졌습니다. 화이트보드의 A=500, B=200, C=50 비율을 확인하세요.</span>`;
-        box.classList.add("animate-shake");
-        setTimeout(() => box.classList.remove("animate-shake"), 400);
-      }
-    }
-
-    // ==================== 퍼즐 3 & 4: 주기율표 & -80℃ 초저온 냉동고 ====================
-    function inspectPeriodicTable() {
-      addItem("periodicMemo");
-      openModal(`
-        <div class="space-y-4">
-          <h3 class="text-xl font-black text-cyan-300">⚛️ 연구실 벽면 원소 주기율표</h3>
-          <p class="text-xs sm:text-sm text-slate-300">냉동고 위에 놓인 3개의 시약병 라벨 원소 기호와 원자번호를 대조해 보세요.</p>
-          <div class="grid grid-cols-3 sm:grid-cols-4 gap-2.5 font-mono-lab text-center">
-            <div class="p-3 rounded-xl bg-slate-950 border border-slate-700"><div class="text-xs text-slate-400">2</div><div class="text-lg font-bold text-white">He</div><div class="text-[10px] text-slate-400">헬륨</div></div>
-            <div class="p-3 rounded-xl bg-slate-950 border border-slate-700"><div class="text-xs text-slate-400">3</div><div class="text-lg font-bold text-white">Li</div><div class="text-[10px] text-slate-400">리튬</div></div>
-            <div class="p-3 rounded-xl bg-slate-950 border border-slate-700"><div class="text-xs text-slate-400">8</div><div class="text-lg font-bold text-white">O</div><div class="text-[10px] text-slate-400">산소</div></div>
-            <div class="p-3 rounded-xl bg-amber-500/15 border border-amber-400"><div class="text-xs text-amber-300 font-bold">11</div><div class="text-lg font-black text-white">Na</div><div class="text-[10px] text-amber-200">나트륨</div></div>
-            <div class="p-3 rounded-xl bg-amber-500/15 border border-amber-400"><div class="text-xs text-amber-300 font-bold">17</div><div class="text-lg font-black text-white">Cl</div><div class="text-[10px] text-amber-200">염소</div></div>
-            <div class="p-3 rounded-xl bg-slate-950 border border-slate-700"><div class="text-xs text-slate-400">19</div><div class="text-lg font-bold text-white">K</div><div class="text-[10px] text-slate-400">칼륨</div></div>
-            <div class="p-3 rounded-xl bg-amber-500/15 border border-amber-400"><div class="text-xs text-amber-300 font-bold">26</div><div class="text-lg font-black text-white">Fe</div><div class="text-[10px] text-amber-200">철</div></div>
-            <div class="p-3 rounded-xl bg-slate-950 border border-slate-700"><div class="text-xs text-slate-400">29</div><div class="text-lg font-bold text-white">Cu</div><div class="text-[10px] text-slate-400">구리</div></div>
-          </div>
-        </div>
-      `);
-    }
-
-    function inspectFreezer() {
-      if (!state.puzzles.freezerOpened) {
-        openModal(`
-          <div class="space-y-4">
-            <h3 class="text-xl font-black text-cyan-300">❄️ -80℃ 초저온 냉동고 (Deep Freezer)</h3>
-            <p class="text-sm text-slate-300">냉동고 위에 시약병 3개가 나란히 놓여 있습니다: <span class="font-mono-lab font-bold text-amber-300">[ Na ] - [ Cl ] - [ Fe ]</span></p>
-            <p class="text-xs text-slate-400">각 원소의 주기율표 원자번호(2자리씩 총 6자리)를 이어서 입력하세요.</p>
-            <div class="flex justify-center my-3">
-              <input id="freezer-code-input" type="text" maxlength="6" placeholder="000000"
-                class="w-48 text-center font-mono-lab text-2xl font-bold tracking-widest py-3 rounded-xl bg-slate-950 border border-slate-700 text-cyan-300 focus:outline-none focus:border-cyan-400" />
-            </div>
-            <button onclick="checkFreezerCode()" class="w-full py-3 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-black">
-              냉동고 문 열기
-            </button>
-          </div>
-        `);
-        return;
-      }
-
-      // 냉동고가 열린 상태 -> 내부 시료함(3자리 코드 382)
-      if (!state.puzzles.sampleBoxOpened) {
-        openModal(`
-          <div class="space-y-4">
-            <h3 class="text-xl font-black text-emerald-400">🧊 냉동고 내부: 특수 보안 시료함</h3>
-            <p class="text-sm text-slate-300">냉동고 안쪽에 하얀 성에가 낀 <strong>보안 시료함</strong>이 있습니다. 3자리 다이얼 잠금장치가 붙어 있습니다.</p>
-            <p class="text-xs text-cyan-300">힌트: 시약 혼합 발색 실험에서 나타난 3자리 숫자를 입력하세요.</p>
-            <div class="flex justify-center my-3">
-              <input id="sample-box-input" type="text" maxlength="3" placeholder="000"
-                class="w-36 text-center font-mono-lab text-2xl font-bold tracking-widest py-3 rounded-xl bg-slate-950 border border-slate-700 text-emerald-300 focus:outline-none focus:border-emerald-400" />
-            </div>
-            <button onclick="checkSampleBoxCode()" class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black">
-              보안 시료함 열기
-            </button>
-          </div>
-        `);
-      } else {
-        openModal(`
-          <div class="text-center space-y-3">
-            <div class="text-4xl">💳</div>
-            <h3 class="text-xl font-bold text-emerald-400">비상 출입카드 확보 완료!</h3>
-            <p class="text-sm text-slate-300">시료함에서 꺼낸 <strong>비상 출입카드</strong>를 가지고 서쪽 벽 출입문으로 이동하세요.</p>
-          </div>
-        `);
-      }
-    }
-
-    function checkFreezerCode() {
-      const input = document.getElementById("freezer-code-input");
-      if (input.value.trim() === "111726") {
-        state.puzzles.freezerOpened = true;
-        updateProgress();
-        renderWall();
-        showToast("❄️ -80℃ 초저온 냉동고 잠금이 해제되었습니다!");
-        inspectFreezer();
-      } else {
-        input.classList.add("animate-shake", "border-rose-500");
-        setTimeout(() => input.classList.remove("animate-shake", "border-rose-500"), 400);
-        showToast("❌ 코드가 맞지 않습니다. Na(11), Cl(17), Fe(26) 순서대로 입력하세요.");
-      }
-    }
-
-    function checkSampleBoxCode() {
-      const input = document.getElementById("sample-box-input");
-      if (input.value.trim() === "382") {
-        state.puzzles.sampleBoxOpened = true;
-        addItem("keycard");
-        updateProgress();
-        showToast("💳 보안 시료함 해제! [비상 출입카드]를 획득했습니다!");
-        inspectFreezer();
-      } else {
-        input.classList.add("animate-shake", "border-rose-500");
-        setTimeout(() => input.classList.remove("animate-shake", "border-rose-500"), 400);
-        showToast("❌ 다이얼 번호가 틀립니다. 북쪽 실험대에서 발색 시약을 먼저 조합해 보세요.");
-      }
-    }
-
-    // ==================== 퍼즐 5: 교수님 화이트보드 & 분석 PC 그래프 ====================
-    function inspectWhiteboard() {
-      openModal(`
-        <div class="space-y-4">
-          <h3 class="text-xl font-black text-white">📌 교수님의 금요일 랩미팅 화이트보드</h3>
-          <div class="bg-slate-50 text-slate-900 rounded-2xl p-5 space-y-4 border-2 border-cyan-400">
-            <div>
-              <span class="px-2 py-0.5 rounded bg-sky-100 text-sky-800 text-xs font-bold">MEMO 1 · 시약 발색 프로토콜</span>
-              <p class="text-sm font-bold mt-1">Buffer A: <span class="text-sky-600">500 µL</span> + Enzyme B: <span class="text-purple-600">200 µL</span> + Substrate C: <span class="text-amber-600">50 µL</span></p>
-              <p class="text-xs text-slate-500">→ 정확한 비율로 섞으면 라벨에 UV 코드가 발색됨.</p>
-            </div>
-            <hr class="border-slate-200"/>
-            <div>
-              <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 text-xs font-bold">MEMO 2 · 초저온 냉동고 보안</span>
-              <p class="text-sm font-bold mt-1">냉동고 위 시약병 순서(Na - Cl - Fe)의 <span class="text-amber-700">주기율표 원자번호</span> 6자리</p>
-            </div>
-            <hr class="border-slate-200"/>
-            <div>
-              <span class="px-2 py-0.5 rounded bg-rose-100 text-rose-800 text-xs font-bold">MEMO 3 · 출입문 마스터 오버라이드</span>
-              <p class="text-sm font-bold mt-1">비상 출입카드 태그 후, 분석 PC 흡광도 그래프가 그리는 <span class="text-rose-600">4자리 숫자</span> 입력!</p>
-            </div>
-          </div>
-        </div>
-      `);
-    }
-
-    let gridOverlayOn = false;
-    function inspectMonitor() {
-      state.puzzles.monitorDecoded = true;
-      updateProgress();
-      gridOverlayOn = false;
-      openModal(`
-        <div class="space-y-4">
-          <div class="flex items-center justify-between">
-            <h3 class="text-lg sm:text-xl font-black text-cyan-300">📊 분광광도계(Spectrophotometer) 데이터</h3>
-          </div>
-          <p class="text-xs sm:text-sm text-slate-300">4개의 샘플 피크 곡선이 기묘하게 숫자 모양을 이루고 있습니다. 아래 보조선을 켜서 4자리 숫자를 읽어보세요.</p>
-
-          <div class="bg-slate-950 border border-slate-700 rounded-2xl p-3">
-            <svg id="graph-svg" viewBox="0 0 440 160" class="w-full h-auto">
-              <!-- 보조선 레이어 -->
-              <g id="graph-grid" opacity="0.12">
-                <line x1="20" y1="30" x2="420" y2="30" stroke="#94a3b8" stroke-dasharray="4 4"/>
-                <line x1="20" y1="80" x2="420" y2="80" stroke="#94a3b8" stroke-dasharray="4 4"/>
-                <line x1="20" y1="130" x2="420" y2="130" stroke="#94a3b8" stroke-dasharray="4 4"/>
-              </g>
-              <!-- 숫자 7 -->
-              <polyline points="40,32 95,32 62,130" fill="none" stroke="#22d3ee" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
-              <!-- 숫자 4 -->
-              <polyline points="175,32 135,92 195,92" fill="none" stroke="#34d399" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
-              <line x1="178" y1="32" x2="178" y2="130" stroke="#34d399" stroke-width="6" stroke-linecap="round"/>
-              <!-- 숫자 2 -->
-              <path d="M 235 48 C 235 25, 290 25, 290 52 C 290 80, 235 105, 235 130 L 295 130" fill="none" stroke="#fbbf24" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
-              <!-- 숫자 9 -->
-              <path d="M 390 60 C 390 82, 335 82, 335 58 C 335 30, 390 30, 390 60 L 390 105 C 390 132, 345 132, 338 118" fill="none" stroke="#f472b6" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-          </div>
-
-          <button onclick="toggleGraphGrid()" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-cyan-500/40 text-cyan-300 font-bold text-sm">
-            🎛️ 피크 임계값 보조선 강조하기 (가독성 모드)
-          </button>
-        </div>
-      `);
-    }
-
-    function toggleGraphGrid() {
-      gridOverlayOn = !gridOverlayOn;
-      const grid = document.getElementById("graph-grid");
-      if (grid) {
-        grid.setAttribute("opacity", gridOverlayOn ? "0.65" : "0.12");
-      }
-      showToast("💡 그래프 곡선이 [ 7 - 4 - 2 - 9 ]를 나타내고 있습니다!");
-    }
-
-    // ==================== 서쪽 벽: 출입문 도어락 & 경비실 인터폰 & 밤샘 PCR ====================
-    function inspectDoorLock() {
-      const hasCard = state.inventory.includes("keycard");
-      openModal(`
-        <div class="space-y-4">
-          <h3 class="text-xl font-black text-cyan-300">🚪 연구실 자동 출입문 잠금장치</h3>
-          <div class="p-3.5 rounded-2xl bg-slate-950 border ${hasCard ? 'border-emerald-500/50' : 'border-rose-500/50'} flex items-center justify-between">
-            <span class="text-sm font-bold">1단계: 비상 출입카드 태그</span>
-            <span class="text-xs font-bold px-2.5 py-1 rounded-full ${hasCard ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300'}">
-              ${hasCard ? '✅ 카드 인식 완료' : '❌ 카드 없음'}
-            </span>
-          </div>
-
-          <div class="space-y-2">
-            <label class="block text-sm font-bold text-slate-200">2단계: 마스터 오버라이드 PIN (4자리)</label>
-            <input id="door-pin-input" type="text" maxlength="4" placeholder="0000"
-              class="w-full text-center font-mono-lab text-2xl font-bold tracking-widest py-3 rounded-xl bg-slate-950 border border-slate-700 text-cyan-300 focus:outline-none focus:border-cyan-400" />
-          </div>
-
-          <button onclick="attemptEscape()" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-cyan-500 to-emerald-500 hover:from-cyan-400 hover:to-emerald-400 text-slate-950 font-black text-base shadow-lg">
-            출입문 잠금 해제 및 탈출!
-          </button>
-        </div>
-      `);
-    }
-
-    function attemptEscape() {
-      const hasCard = state.inventory.includes("keycard");
-      const pinInput = document.getElementById("door-pin-input");
-
-      if (!hasCard) {
-        showToast("❌ 비상 출입카드가 없습니다! -80℃ 냉동고 속 시료함을 먼저 열어주세요.");
-        return;
-      }
-
-      if (pinInput.value.trim() === "7429") {
-        closeModal();
-        triggerEnding(1);
-      } else {
-        pinInput.classList.add("animate-shake", "border-rose-500");
-        setTimeout(() => pinInput.classList.remove("animate-shake", "border-rose-500"), 400);
-        showToast("❌ 마스터 PIN이 틀렸습니다. 남쪽 벽 PC 모니터 그래프의 4자리 숫자를 확인하세요.");
-      }
-    }
-
-    function inspectIntercom() {
-      openModal(`
-        <div class="space-y-4 text-center">
-          <div class="text-4xl">📞</div>
-          <h3 class="text-xl font-black text-rose-400">당직 경비실 비상 호출</h3>
-          <p class="text-sm text-slate-300 leading-relaxed">
-            경비실로 연결하면 당직 경비 아저씨가 마스터키로 문을 열어주실 수 있습니다.<br/>
-            <span class="text-amber-300 font-semibold">단, 야간 보안규정 위반 사유서(시말서)를 작성해야 합니다!</span>
-          </p>
-          <div class="flex flex-col sm:flex-row gap-2 pt-2">
-            <button onclick="closeModal()" class="flex-1 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-sm">
-              조금 더 퍼즐을 풀어본다
-            </button>
-            <button onclick="closeModal(); triggerEnding(2);" class="flex-1 py-3 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-sm">
-              경비 아저씨 호출하기 (엔딩 2)
-            </button>
-          </div>
-        </div>
-      `);
-    }
-
-    function inspectPCRMachine() {
-      openModal(`
-        <div class="space-y-4 text-center">
-          <div class="text-4xl">🧬</div>
-          <h3 class="text-xl font-black text-cyan-300">Thermal Cycler (PCR 장비) & 믹스커피</h3>
-          <p class="text-sm text-slate-300 leading-relaxed">
-            따뜻한 믹스커피 한 잔과 막 세팅이 끝난 PCR 장비가 유혹합니다.<br/>
-            "어차피 막차도 끊겨가는데... 월요일 랩미팅 데이터나 미리 돌려버릴까?"
-          </p>
-          <div class="flex flex-col sm:flex-row gap-2 pt-2">
-            <button onclick="closeModal()" class="flex-1 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-sm">
-              정신 차리고 탈출한다
-            </button>
-            <button onclick="closeModal(); triggerEnding(3);" class="flex-1 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm">
-              탈출 포기하고 밤샘 실험하기 (엔딩 3)
-            </button>
-          </div>
-        </div>
-      `);
-    }
-
-    // ==================== 하선배 카톡 힌트 시스템 ====================
-    function openKakaoModal() {
-      document.getElementById("kakao-modal").classList.remove("hidden");
-      const box = document.getElementById("kakao-messages");
-      box.scrollTop = box.scrollHeight;
-    }
-
-    function closeKakaoModal() {
-      document.getElementById("kakao-modal").classList.add("hidden");
-    }
-
-    function getContextualHint() {
-      if (!state.puzzles.drawerUnlocked) {
-        return {
-          q: "선배님 저 실험노트 봤는데 시약 서랍 비번이 뭐예요ㅠㅠ",
-          a: "아 그거 내 실험노트에 매주 화요일 날짜 적어놨잖아~ 11/04, 11/11 다음 주 화요일이면 며칠이겠어? 4자리로 눌러봐! (1118)"
-        };
-      }
-      if (!state.puzzles.reagentMixed) {
-        return {
-          q: "피펫이랑 시약은 꺼냈는데 비율을 얼만큼씩 섞어야 색이 변해요?",
-          a: "남쪽 벽 화이트보드에 교수님이 써놓으셨을 텐데! Buffer A 500, Enzyme B 200, Substrate C 50 µL 정확히 맞춰서 섞어봐~"
-        };
-      }
-      if (!state.puzzles.freezerOpened) {
-        return {
-          q: "-80도 냉동고 비밀번호 6자리는 어떻게 구해요?!",
-          a: "냉동고 위에 시약병 3개 있지? Na, Cl, Fe! 동쪽 벽 주기율표에서 각각 원자번호 2자리씩 찾아서 이어 붙여봐! (11-17-26)"
-        };
-      }
-      if (!state.puzzles.sampleBoxOpened) {
-        return {
-          q: "냉동고 열었는데 안에 또 3자리 잠금 시료함이 있어요!",
-          a: "아까 피펫으로 시약 비율 맞췄을 때 튜브 라벨에 뜬 형광 숫자 3자리 기억나? 그거야! (382)"
-        };
-      }
-      return {
-        q: "비상 출입카드 찾았어요! 이제 문만 열면 되는데 마스터 PIN 4자리는 어디 있죠?",
-        a: "거의 다 왔네! 남쪽 벽 분석 PC 모니터 켜봐. 흡광도 그래프 피크 모양 자체가 4자리 숫자로 읽혀! (7429) 얼른 찍고 퇴근해라~"
-      };
-    }
-
-    function requestHint() {
-      state.hintsUsed++;
-      document.getElementById("hint-badge").textContent = `힌트 ${state.hintsUsed}`;
-
-      const hint = getContextualHint();
-      const box = document.getElementById("kakao-messages");
-
-      box.innerHTML += `
-        <div class="flex justify-end">
-          <div class="bg-[#FEE500] text-slate-900 rounded-2xl rounded-tr-none px-3.5 py-2.5 shadow-sm max-w-[80%]">
-            ${hint.q}
-          </div>
-        </div>
-        <div class="flex items-start gap-2">
-          <div class="w-8 h-8 rounded-xl bg-slate-800 text-amber-300 flex items-center justify-center font-bold text-xs shrink-0">하</div>
-          <div class="bg-white text-slate-900 rounded-2xl rounded-tl-none px-3.5 py-2.5 shadow-sm max-w-[80%]">
-            ${hint.a}
-          </div>
-        </div>
-      `;
-      box.scrollTop = box.scrollHeight;
-    }
-
-    // ==================== 멀티 엔딩 & 성적표 ====================
-    function triggerEnding(endingType) {
-      state.ended = true;
-      clearInterval(state.timerInterval);
-
-      const endings = {
-        1: {
-          badge: "ENDING 01 · TRUE ESCAPE",
-          icon: "🎉🏃‍♂️💨",
-          title: "탈출 성공! (정상 퇴근 엔딩)",
-          color: "text-emerald-400",
-          story: "비상 출입카드를 태그하고 마스터 PIN [7429]를 입력하자 경쾌한 전자음과 함께 자동문이 열렸다! 차가운 금요일 밤공기가 이렇게 상쾌할 줄이야. 당신은 무사히 막차를 타고 집으로 향했다."
-        },
-        2: {
-          badge: "ENDING 02 · SECURITY RESCUE",
-          icon: "👮‍♂️📝",
-          title: "경비 아저씨에게 구조됨 (시말서 엔딩)",
-          color: "text-amber-400",
-          story: "인터폰을 통해 당직 경비 아저씨가 달려와 문을 열어주셨다. '학생, 이 밤까지 열정적인 건 좋은데 사유서 한 장은 쓰고 가야지~' 월요일 교수님께 제출할 경위서 한 장을 손에 쥐고 씁쓸하게 퇴근했다."
-        },
-        3: {
-          badge: "ENDING 03 · LAB GHOST",
-          icon: "🧬☕️🌅",
-          title: "탈출 포기하고 밤새 실험해버림 (노벨상 꿈나무 엔딩)",
-          color: "text-cyan-400",
-          story: "탈출을 포기하고 믹스커피를 마시며 PCR을 돌린 당신. 놀랍게도 밤새 돌린 샘플에서 완벽한 밴드가 떴다! 토요일 아침 해가 뜰 무렵, 당신은 이미 정식 대학원생의 눈빛을 갖게 되었다."
+        function showToast(msg) {
+            const box = document.getElementById("toast-box");
+            document.getElementById("toast-message").textContent = msg;
+            box.classList.remove("opacity-0", "-translate-y-2");
+            box.classList.add("opacity-100", "translate-y-0");
+            setTimeout(() => {
+                box.classList.remove("opacity-100", "translate-y-0");
+                box.classList.add("opacity-0", "-translate-y-2");
+            }, 2000);
         }
-      };
 
-      const info = endings[endingType];
-      const grade = calculateGrade(endingType, state.seconds, state.hintsUsed);
+        function pushLog(text) {
+            const slotNames = ["오전", "오후", "심야"];
+            const prefix = `W${String(state.week).padStart(2, "0")} ${slotNames[state.slot]}`;
+            state.logs.unshift({ prefix, text });
+            if (state.logs.length > 3) state.logs.pop();
+        }
 
-      document.getElementById("ending-card").innerHTML = `
-        <div class="inline-block px-3 py-1 rounded-full bg-slate-800 border border-slate-700 text-xs font-mono-lab font-bold text-cyan-300 mb-3">
-          ${info.badge}
-        </div>
-        <div class="text-5xl mb-3">${info.icon}</div>
-        <h2 class="text-2xl sm:text-3xl font-black ${info.color} mb-4">${info.title}</h2>
-        <p class="text-sm sm:text-base text-slate-300 bg-slate-950/80 border border-slate-800 rounded-2xl p-4 sm:p-5 leading-relaxed mb-6">
-          ${info.story}
-        </p>
+        // 5. UI 렌더링 함수
+        function renderDashboard() {
+            const s = state.stats;
+            const clamp = (v) => Math.max(0, Math.min(100, Math.round(v)));
 
-        <div class="grid grid-cols-3 gap-2 sm:gap-3 mb-6">
-          <div class="bg-slate-950 border border-slate-800 rounded-2xl p-3">
-            <div class="text-[11px] text-slate-400 mb-1">클리어 시간</div>
-            <div class="font-mono-lab text-base sm:text-lg font-bold text-white">${formatTime(state.seconds)}</div>
-          </div>
-          <div class="bg-slate-950 border border-slate-800 rounded-2xl p-3">
-            <div class="text-[11px] text-slate-400 mb-1">하선배 힌트</div>
-            <div class="font-mono-lab text-base sm:text-lg font-bold text-amber-300">${state.hintsUsed}회</div>
-          </div>
-          <div class="bg-slate-950 border border-cyan-500/40 rounded-2xl p-3">
-            <div class="text-[11px] text-slate-400 mb-1">최종 등급</div>
-            <div class="text-sm sm:text-base font-black text-cyan-300">${grade}</div>
-          </div>
-        </div>
+            // 주차 & 시간대
+            document.getElementById("hud-week-badge").textContent = `W${String(state.week).padStart(2, "0")} / W16`;
+            document.getElementById("hud-money").textContent = `₩${state.money.toLocaleString()}`;
 
-        <button onclick="location.reload()" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-cyan-500 to-emerald-500 hover:from-cyan-400 hover:to-emerald-400 text-slate-950 font-black text-base shadow-lg">
-          🔄 다른 엔딩 보러 다시 플레이하기
-        </button>
-      `;
+            for (let i = 0; i < 3; i++) {
+                const pill = document.getElementById(`slot-pill-${i}`);
+                if (i === state.slot) {
+                    pill.className = "px-2 py-0.5 rounded-md bg-indigo-600 text-white transition";
+                } else {
+                    pill.className = "px-2 py-0.5 rounded-md text-slate-400 transition";
+                }
+            }
 
-      document.getElementById("ending-screen").classList.remove("hidden");
-    }
+            // 마일스톤 안내
+            const mTag = document.getElementById("hud-milestone-tag");
+            if (state.week === 8) mTag.textContent = "🔥 중간고사 주간";
+            else if (state.week === 12) mTag.textContent = "📨 학회 논문 마감주";
+            else if (state.week >= 15) mTag.textContent = "🎓 기말 & 최종 결산 임박";
+            else mTag.textContent = `정규 연구 ${state.week}주차`;
 
-    function calculateGrade(endingType, sec, hints) {
-      if (endingType === 3) return "🧬 미래의 랩장";
-      if (endingType === 2) return "📝 시말서 콜렉터";
-      if (sec <= 300 && hints === 0) return "S+ 탈출의 신";
-      if (sec <= 600 && hints <= 2) return "A 숙련된 대학원생";
-      if (hints <= 4) return "B 야근 요정";
-      return "C 랩실 지박령";
-    }
-  </script>
+            // 16주 타임라인 세그먼트 바
+            const segBox = document.getElementById("week-segments");
+            segBox.innerHTML = "";
+            for (let w = 1; w <= 16; w++) {
+                const seg = document.createElement("div");
+                let color = "bg-slate-200";
+                if (w < state.week) color = "bg-teal-500";
+                else if (w === state.week) color = "bg-indigo-600";
+                else if (w === 8) color = "bg-amber-200";
+                else if (w === 12) color = "bg-indigo-200";
+                else if (w === 16) color = "bg-rose-200";
+                seg.className = `h-full rounded-xs transition-colors ${color}`;
+                segBox.appendChild(seg);
+            }
+
+            // 5대 게이지 업데이트
+            document.getElementById("val-hp").textContent = clamp(s.hp);
+            document.getElementById("bar-hp").style.width = `${clamp(s.hp)}%`;
+
+            document.getElementById("val-san").textContent = clamp(s.san);
+            document.getElementById("bar-san").style.width = `${clamp(s.san)}%`;
+
+            document.getElementById("val-prof").textContent = clamp(s.prof);
+            document.getElementById("bar-prof").style.width = `${clamp(s.prof)}%`;
+
+            document.getElementById("val-res").textContent = `${clamp(s.res)}%`;
+            document.getElementById("bar-res").style.width = `${clamp(s.res)}%`;
+
+            document.getElementById("val-gpa").textContent = s.gpa.toFixed(2);
+            document.getElementById("bar-gpa").style.width = `${clamp((s.gpa / 4.5) * 100)}%`;
+
+            // 도식화 랩실 스테이션 활성화 및 상태 배지
+            document.querySelectorAll(".station-box").forEach(el => {
+                el.classList.remove("station-active");
+                el.querySelector(".station-avatar").classList.add("hidden");
+            });
+            const activeStation = document.getElementById(`station-${state.station}`);
+            if (activeStation) {
+                activeStation.classList.add("station-active");
+                activeStation.querySelector(".station-avatar").classList.remove("hidden");
+            }
+
+            const statusBadge = document.getElementById("status-badge");
+            if (s.hp <= 25) {
+                statusBadge.textContent = "WARNING: 체력 위험";
+                statusBadge.className = "font-mono-num text-[11px] font-bold px-2 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200";
+            } else if (s.san <= 25) {
+                statusBadge.textContent = "WARNING: 멘탈 위험";
+                statusBadge.className = "font-mono-num text-[11px] font-bold px-2 py-0.5 rounded bg-amber-50 text-amber-700 border border-amber-200";
+            } else {
+                statusBadge.textContent = "STATUS: 정상 가동";
+                statusBadge.className = "font-mono-num text-[11px] font-bold px-2 py-0.5 rounded bg-teal-50 text-teal-700 border border-teal-200";
+            }
+
+            // 2x2 액션 카드 렌더링
+            const slotLabels = ["[01 오전] 실행 가능한 일과 선택", "[02 오후] 실행 가능한 일과 선택", "[03 심야] 실행 가능한 일과 선택"];
+            document.getElementById("action-header").querySelector("span:last-child").textContent = slotLabels[state.slot];
+
+            const actionGrid = document.getElementById("action-grid");
+            actionGrid.innerHTML = "";
+            TIME_ACTIONS[state.slot].forEach(act => {
+                const card = document.createElement("button");
+                card.type = "button";
+                card.className = "p-3.5 bg-white hover:bg-indigo-50/40 border border-slate-200 hover:border-indigo-500 rounded-xl text-left transition active:scale-[0.99] flex flex-col justify-between shadow-2xs group";
+
+                const pillsHtml = act.pills.map(p => {
+                    const cls = p.type === "pos"
+                        ? "bg-teal-50 text-teal-700 border-teal-200"
+                        : p.type === "neg"
+                        ? "bg-rose-50 text-rose-700 border-rose-200"
+                        : "bg-indigo-50 text-indigo-700 border-indigo-200";
+                    return `<span class="font-mono-num text-[10px] font-bold px-1.5 py-0.5 rounded border ${cls}">${p.label}</span>`;
+                }).join("");
+
+                card.innerHTML = `
+                    <div>
+                        <div class="flex items-center justify-between mb-1">
+                            <span class="text-sm font-extrabold text-slate-900 group-hover:text-indigo-700 flex items-center gap-1.5">
+                                <span>${act.emoji}</span>
+                                <span>${act.title}</span>
+                            </span>
+                        </div>
+                        <div class="text-[11px] font-semibold text-slate-500 mb-2.5">${act.skillTag(state)}</div>
+                    </div>
+                    <div class="flex flex-wrap gap-1">${pillsHtml}</div>
+                `;
+                card.addEventListener("click", () => handleActionSelect(act));
+                actionGrid.appendChild(card);
+            });
+
+            // RPG 4대 스킬 렌더링
+            const skillsBox = document.getElementById("skills-container");
+            skillsBox.innerHTML = "";
+            Object.values(state.skills).forEach(sk => {
+                const req = sk.lv * 50;
+                const pct = Math.min(100, Math.round((sk.exp / req) * 100));
+                const item = document.createElement("div");
+                item.className = "p-2 rounded-lg bg-slate-50 border border-slate-100";
+                item.innerHTML = `
+                    <div class="flex justify-between items-center text-[11px] mb-1">
+                        <span class="font-bold text-slate-700">${sk.name}</span>
+                        <span class="font-mono-num font-extrabold text-indigo-600">Lv.${sk.lv}</span>
+                    </div>
+                    <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
+                        <div class="h-full bg-indigo-500 bar-fill" style="width: ${pct}%"></div>
+                    </div>
+                `;
+                skillsBox.appendChild(item);
+            });
+
+            // 퀵 보급 2x2 슬롯 렌더링 (즉시 구매 + 즉시 사용)
+            document.getElementById("caffeine-indicator").textContent = `카페인 ${state.caffeine}%`;
+            const supplyGrid = document.getElementById("supply-grid");
+            supplyGrid.innerHTML = "";
+            SUPPLY_ITEMS.forEach(item => {
+                const count = state.inventory[item.id] || 0;
+                const slot = document.createElement("div");
+                slot.className = "p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex flex-col justify-between";
+                slot.innerHTML = `
+                    <div class="flex items-start justify-between gap-1 mb-1.5">
+                        <div class="flex items-center gap-1.5">
+                            <span class="text-base">${item.emoji}</span>
+                            <div>
+                                <div class="text-[11px] font-extrabold text-slate-800 leading-tight">${item.name}</div>
+                                <div class="text-[10px] text-slate-500">${item.effectText}</div>
+                            </div>
+                        </div>
+                        <span class="font-mono-num text-[11px] font-extrabold px-1.5 py-0.5 bg-white border border-slate-200 rounded text-slate-800">x${count}</span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-1 mt-1">
+                        <button type="button" class="btn-use py-1 px-2 rounded-md text-[11px] font-bold transition ${count > 0 ? "bg-teal-600 hover:bg-teal-700 text-white" : "bg-slate-200 text-slate-400 cursor-not-allowed"}">
+                            사용
+                        </button>
+                        <button type="button" class="btn-buy py-1 px-2 rounded-md bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 font-mono-num text-[10px] font-bold transition">
+                            +₩${(item.price / 1000).toFixed(1)}k
+                        </button>
+                    </div>
+                `;
+
+                slot.querySelector(".btn-use").addEventListener("click", () => {
+                    if ((state.inventory[item.id] || 0) <= 0) return;
+                    state.inventory[item.id]--;
+                    const msg = item.use(state);
+                    updateTicker("USE", msg);
+                    pushLog(msg);
+                    renderDashboard();
+                });
+
+                slot.querySelector(".btn-buy").addEventListener("click", () => {
+                    if (state.money < item.price) {
+                        showToast("자금이 부족합니다. 심야 과외 알바를 활용해 보세요.");
+                        return;
+                    }
+                    state.money -= item.price;
+                    state.inventory[item.id] = (state.inventory[item.id] || 0) + 1;
+                    showToast(`${item.name} 1개 보급 완료`);
+                    renderDashboard();
+                });
+
+                supplyGrid.appendChild(slot);
+            });
+
+            // 최근 3줄 로그 렌더링
+            const logList = document.getElementById("mini-log-list");
+            if (state.logs.length > 0) {
+                logList.innerHTML = state.logs.map(l => `
+                    <div class="p-2 rounded-lg bg-slate-50 border border-slate-100 flex items-center gap-2 text-[11px]">
+                        <span class="font-mono-num font-bold text-indigo-600 shrink-0">${l.prefix}</span>
+                        <span class="text-slate-700 truncate">${l.text}</span>
+                    </div>
+                `).join("");
+            }
+        }
+
+        function updateTicker(badgeText, msg) {
+            const ticker = document.getElementById("live-ticker");
+            const badge = ticker.querySelector("span:first-child");
+            badge.textContent = badgeText;
+            if (badgeText === "FAIL") {
+                badge.className = "font-mono-num text-[10px] font-bold px-1.5 py-0.5 bg-rose-500/20 text-rose-300 rounded shrink-0";
+            } else if (badgeText === "CRIT" || badgeText === "LVUP") {
+                badge.className = "font-mono-num text-[10px] font-bold px-1.5 py-0.5 bg-amber-500/20 text-amber-300 rounded shrink-0";
+            } else {
+                badge.className = "font-mono-num text-[10px] font-bold px-1.5 py-0.5 bg-teal-500/20 text-teal-300 rounded shrink-0";
+            }
+            document.getElementById("ticker-text").textContent = msg;
+        }
+
+        // 6. 일과 실행 & 턴 전진
+        function handleActionSelect(act) {
+            state.station = act.station;
+            Object.entries(act.traits).forEach(([k, v]) => state.traits[k] += v);
+
+            const res = act.run(state);
+            updateTicker(res.status, res.msg);
+            pushLog(res.msg);
+
+            if (checkBurnoutOrDropout()) return;
+
+            state.turns++;
+            state.slot++;
+            if (state.slot > 2) {
+                state.slot = 0;
+                state.week++;
+                state.caffeine = Math.max(0, state.caffeine - 15);
+            }
+
+            if (state.week > 16) {
+                showFinalReport();
+                return;
+            }
+
+            renderDashboard();
+
+            // 학사 일정 마일스톤 또는 35% 돌발 인카운터
+            if (MILESTONES[state.week] && !state.triggeredMilestones[state.week] && state.slot === 0) {
+                state.triggeredMilestones[state.week] = true;
+                openEncounter(MILESTONES[state.week], true);
+            } else if (Math.random() < 0.35) {
+                const ev = ENCOUNTERS[Math.floor(Math.random() * ENCOUNTERS.length)];
+                openEncounter(ev, false);
+            }
+        }
+
+        function checkBurnoutOrDropout() {
+            if (state.stats.hp <= 0) {
+                state.failReason = "hp";
+                showFinalReport();
+                return true;
+            }
+            if (state.stats.san <= 0) {
+                state.failReason = "san";
+                showFinalReport();
+                return true;
+            }
+            if (state.stats.prof <= 0) {
+                state.failReason = "prof";
+                showFinalReport();
+                return true;
+            }
+            return false;
+        }
+
+        function openEncounter(ev, isMilestone) {
+            const modal = document.getElementById("modal-encounter");
+            const slotNames = ["오전", "오후", "심야"];
+            document.getElementById("enc-badge").textContent = isMilestone ? "📅 MILESTONE EVENT" : "⚠️ RANDOM ENCOUNTER";
+            document.getElementById("enc-time-label").textContent = `W${String(state.week).padStart(2, "0")} ${slotNames[state.slot]}`;
+            document.getElementById("enc-icon").textContent = ev.emoji;
+            document.getElementById("enc-title").textContent = ev.title;
+            document.getElementById("enc-desc").textContent = ev.desc;
+
+            const box = document.getElementById("enc-choices");
+            box.innerHTML = "";
+            ev.choices.forEach(ch => {
+                if (ch.cond && !ch.cond(state)) return;
+                const btn = document.createElement("button");
+                btn.type = "button";
+                const isSpecial = Boolean(ch.cond);
+                btn.className = isSpecial
+                    ? "w-full p-3 rounded-xl bg-indigo-50 hover:bg-indigo-100 border-2 border-indigo-500 text-left transition"
+                    : "w-full p-3 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-left transition";
+
+                btn.innerHTML = `
+                    ${isSpecial ? `<div class="font-mono-num text-[10px] font-bold text-indigo-600 mb-0.5">${ch.tag}</div>` : ""}
+                    <div class="text-xs sm:text-sm font-bold text-slate-900">${ch.text}</div>
+                `;
+                btn.addEventListener("click", () => {
+                    Object.entries(ch.traits).forEach(([k, v]) => state.traits[k] += v);
+                    const msg = ch.apply(state);
+                    state.stats.hp = Math.max(0, Math.min(100, state.stats.hp));
+                    state.stats.san = Math.max(0, Math.min(100, state.stats.san));
+                    state.stats.prof = Math.max(0, Math.min(100, state.stats.prof));
+                    state.stats.res = Math.max(0, Math.min(100, state.stats.res));
+
+                    modal.classList.add("hidden");
+                    updateTicker("EVENT", msg);
+                    pushLog(msg);
+                    if (!checkBurnoutOrDropout()) {
+                        renderDashboard();
+                    }
+                });
+                box.appendChild(btn);
+            });
+
+            modal.classList.remove("hidden");
+        }
+
+        // 7. 최종 하이브리드 분석 리포트 계산
+        function getEndingData() {
+            const s = state.stats;
+            if (state.failReason === "hp") {
+                return {
+                    tag: `BAD ENDING · W${state.week} 체력 소진`,
+                    title: "응급실 수액 엔딩 (과로 중도 하차)",
+                    desc: "체력 게이지가 0에 도달해 연구실에서 쓰러졌습니다. 지도교수님이 건강 회복을 권유하며 휴식을 명하셨습니다.",
+                    clear: false
+                };
+            }
+            if (state.failReason === "san") {
+                return {
+                    tag: `BAD ENDING · W${state.week} 멘탈 한계`,
+                    title: "새벽의 출입증 반납 엔딩 (랩실 탈주)",
+                    desc: "누적된 연구 스트레스와 에러로 멘탈이 붕괴되어 조용히 책상을 정리하고 연구실을 떠났습니다.",
+                    clear: false
+                };
+            }
+            if (state.failReason === "prof") {
+                return {
+                    tag: `BAD ENDING · W${state.week} 신뢰 하락`,
+                    title: "연구실 방출 권고 엔딩",
+                    desc: "교수님 신뢰도가 바닥나면서 다른 진로를 알아보라는 권고를 받았습니다.",
+                    clear: false
+                };
+            }
+            if (s.res >= 80 && s.prof >= 75 && s.gpa >= 3.8) {
+                return {
+                    tag: "TRUE ENDING #01 · 전설의 학부연구생",
+                    title: "학회 우수포스터상 & 대학원 풀펀딩 직행",
+                    desc: "연구 진척, 교수 신뢰, 학점까지 완벽한 균형을 달성했습니다. 전액 장학금과 함께 대학원 진학 오퍼를 받았습니다.",
+                    clear: true
+                };
+            }
+            if (s.res >= 75 && s.prof >= 65) {
+                return {
+                    tag: "ENDING #02 · 랩실 핵심 에이스",
+                    title: "학회 논문 1저자 투고 & 랩실 에이스 등극",
+                    desc: "압도적인 연구 진척도로 연구실 내 대체 불가능한 핵심 인력으로 자리매김했습니다.",
+                    clear: true
+                };
+            }
+            if (s.gpa >= 4.1 && s.res < 55) {
+                return {
+                    tag: "ENDING #03 · 실속파 갓생러",
+                    title: "학점 4점대 사수 & 대기업 R&D 취업 성공",
+                    desc: "연구 경험을 스펙으로 확보하면서도 본업인 학점을 완벽히 방어해 원하는 기업으로 직행합니다.",
+                    clear: true
+                };
+            }
+            return {
+                tag: "NORMAL ENDING #04 · 16주 완주",
+                title: "16주 랩실 생존 완주자",
+                desc: "수많은 위기와 밤샘을 견뎌내고 한 학기 일과를 끝까지 완주했습니다. 이제 나에게 맞는 진로를 결정할 시간입니다.",
+                clear: true
+            };
+        }
+
+        function getPersonaData() {
+            const t = state.traits;
+            if (t.ambition >= 4 && t.autonomy >= 1) {
+                return {
+                    icon: "🚜",
+                    title: "불도저형 랩실 개척자",
+                    quote: "\"일단 가설을 세우고 결과로 증명하는 실행파\"",
+                    note: `총 ${state.records.overtime}회의 심야 야근과 주도적인 실험 선택이 돋보입니다. 명확한 목표가 주어질 때 폭발적인 몰입력을 발휘합니다.`,
+                    tags: ["#자율보장_신생랩", "#실전프로젝트중심", "#빠른실행력"],
+                    labDesc: "세세한 출퇴근 통제보다 자율적인 연구 환경에서 스스로 밤을 새워서라도 아웃풋을 내는 연구실과 최고의 궁합을 보입니다.",
+                    burnout: "단순 반복적인 행정/데이터 라벨링 잡무가 길어질 때 흥미가 급격히 떨어져 번아웃이 올 수 있습니다."
+                };
+            }
+            if (t.perfection >= 4) {
+                return {
+                    icon: "🔬",
+                    title: "완벽주의 데이터 장인",
+                    quote: "\"0.01%의 오차도 허용하지 않는 신뢰의 아이콘\"",
+                    note: "속도보다 논리적 완결성과 디테일을 최우선으로 여겼습니다. 교수님과 선배들이 가장 믿고 데이터를 맡기는 유형입니다.",
+                    tags: ["#체계적_중대형랩", "#원천기초연구", "#꼼꼼한피드백"],
+                    labDesc: "연구 매뉴얼과 검증 프로세스가 잘 갖춰져 있고 탄탄한 이론적 완성도를 중시하는 정통 연구실에서 빛을 발합니다.",
+                    burnout: "마감 기한이 촉박한 상황에서 데이터가 완벽하지 않을 때 스스로를 과도하게 몰아붙여 체력이 급격히 고갈될 수 있습니다."
+                };
+            }
+            if (t.collab >= 4) {
+                return {
+                    icon: "🤝",
+                    title: "랩실 시너지 메이커",
+                    quote: "\"함께 논의하고 피드백을 주고받을 때 강해지는 협업형\"",
+                    note: "교수님, 선배, 동기들과의 소통과 협업을 통해 위기를 돌파했습니다. 팀 프로젝트에서 조율 능력이 뛰어납니다.",
+                    tags: ["#팀연구_대형랩", "#활발한세미나", "#공동연구강점"],
+                    labDesc: "개인플레이 위주의 삭막한 곳보다 주기적인 스터디와 브레인스토밍이 활발한 대형 연구실이 최적입니다.",
+                    burnout: "소통이 단절된 방치형 연구실이나 내부 갈등이 심한 환경에서는 에너지가 빠르게 소진됩니다."
+                };
+            }
+            if (t.ambition <= -2) {
+                return {
+                    icon: "♟️",
+                    title: "워라밸 수호 전략가",
+                    quote: "\"체력·멘탈·학점의 균형을 계산하는 현실 감각파\"",
+                    note: "무리한 희생 대신 휴식과 학업, 연구의 균형을 절묘하게 조율하며 끝까지 생존해 내는 뛰어난 자기관리 능력을 보여주었습니다.",
+                    tags: ["#합리적_지도교수", "#워라밸보장랩", "#산학협력강점"],
+                    labDesc: "비효율적인 야근을 강요하지 않고 학생의 컨디션과 진로를 존중해 주는 합리적인 연구실에서 오래도록 롱런합니다.",
+                    burnout: "예측 불가능한 돌발 야근이나 주말 호출이 반복될 때 탈주 욕구가 급상승합니다."
+                };
+            }
+            return {
+                icon: "🦉",
+                title: "고독한 심야의 탐구자",
+                quote: "\"조용한 몰입 속에서 자신만의 페이스를 지키는 연구자\"",
+                note: "외부 시선에 흔들리지 않고 자신만의 속도로 연구와 학업을 묵묵히 이어가는 단단한 내면의 소유자입니다.",
+                tags: ["#개인연구_중심랩", "#이론알고리즘", "#독립적환경"],
+                labDesc: "불필요한 회식이나 잡무가 적고 각자 맡은 주제를 깊이 있게 파고들 수 있는 독립적인 분위기의 연구실과 잘 맞습니다.",
+                burnout: "잦은 보고와 여러 사람과 조율해야 하는 행정 업무가 과도하게 몰릴 때 쉽게 지칩니다."
+            };
+        }
+
+        function drawRadarChart() {
+            const canvas = document.getElementById("result-radar");
+            const ctx = canvas.getContext("2d");
+            const w = canvas.width;
+            const h = canvas.height;
+            const cx = w / 2;
+            const cy = h / 2;
+            const r = 52;
+
+            ctx.clearRect(0, 0, w, h);
+            const s = state.stats;
+            const labels = ["체력", "멘탈", "신뢰", "연구", "학점"];
+            const vals = [s.hp, s.san, s.prof, s.res, (s.gpa / 4.5) * 100];
+            const step = (Math.PI * 2) / 5;
+
+            ctx.strokeStyle = "#CBD5E1";
+            ctx.lineWidth = 1;
+            for (let lv = 1; lv <= 3; lv++) {
+                ctx.beginPath();
+                for (let i = 0; i < 5; i++) {
+                    const ang = i * step - Math.PI / 2;
+                    const x = cx + Math.cos(ang) * (r / 3) * lv;
+                    const y = cy + Math.sin(ang) * (r / 3) * lv;
+                    i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+                }
+                ctx.closePath();
+                ctx.stroke();
+            }
+
+            ctx.font = "bold 10px Pretendard, sans-serif";
+            ctx.fillStyle = "#475569";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+
+            for (let i = 0; i < 5; i++) {
+                const ang = i * step - Math.PI / 2;
+                ctx.beginPath();
+                ctx.moveTo(cx, cy);
+                ctx.lineTo(cx + Math.cos(ang) * r, cy + Math.sin(ang) * r);
+                ctx.stroke();
+
+                ctx.fillText(labels[i], cx + Math.cos(ang) * (r + 16), cy + Math.sin(ang) * (r + 16));
+            }
+
+            ctx.beginPath();
+            for (let i = 0; i < 5; i++) {
+                const ratio = Math.max(0.1, Math.min(1, vals[i] / 100));
+                const ang = i * step - Math.PI / 2;
+                const x = cx + Math.cos(ang) * r * ratio;
+                const y = cy + Math.sin(ang) * r * ratio;
+                i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+            }
+            ctx.closePath();
+            ctx.fillStyle = "rgba(79, 70, 229, 0.22)";
+            ctx.fill();
+            ctx.strokeStyle = "#4F46E5";
+            ctx.lineWidth = 2;
+            ctx.stroke();
+        }
+
+        function showFinalReport() {
+            document.getElementById("screen-game").classList.add("hidden");
+            document.getElementById("screen-result").classList.remove("hidden");
+
+            const ending = getEndingData();
+            const persona = getPersonaData();
+            const s = state.stats;
+
+            const badge = document.getElementById("res-badge");
+            badge.textContent = ending.clear ? "SIMULATION COMPLETE" : "SIMULATION TERMINATED";
+            badge.className = ending.clear
+                ? "font-mono-num text-xs font-bold px-2.5 py-1 rounded-md bg-teal-50 text-teal-700 border border-teal-200"
+                : "font-mono-num text-xs font-bold px-2.5 py-1 rounded-md bg-rose-50 text-rose-700 border border-rose-200";
+
+            document.getElementById("res-turns").textContent = `${state.turns} TURNS RECORDED`;
+            document.getElementById("res-ending-tag").textContent = ending.tag;
+            document.getElementById("res-ending-title").textContent = ending.title;
+            document.getElementById("res-ending-desc").textContent = ending.desc;
+
+            document.getElementById("res-dna-icon").textContent = persona.icon;
+            document.getElementById("res-dna-title").textContent = persona.title;
+            document.getElementById("res-dna-quote").textContent = persona.quote;
+
+            document.getElementById("res-telemetry-summary").innerHTML = `
+                <div class="flex justify-between border-b border-slate-200 pb-1"><span class="text-slate-500">연구 진척</span><span class="font-mono-num font-bold text-teal-700">${s.res}%</span></div>
+                <div class="flex justify-between border-b border-slate-200 pb-1"><span class="text-slate-500">최종 학점</span><span class="font-mono-num font-bold text-slate-900">${s.gpa.toFixed(2)}</span></div>
+                <div class="flex justify-between border-b border-slate-200 pb-1"><span class="text-slate-500">심야 야근</span><span class="font-mono-num font-bold text-rose-600">${state.records.overtime}회</span></div>
+                <div class="flex justify-between"><span class="text-slate-500">카페인 섭취</span><span class="font-mono-num font-bold text-amber-600">${state.records.coffee}잔</span></div>
+            `;
+
+            drawRadarChart();
+
+            // 유료 리포트 초기화
+            document.getElementById("premium-lock-layer").classList.remove("hidden");
+            const pBody = document.getElementById("premium-body");
+            pBody.classList.add("report-locked");
+            pBody.classList.remove("report-unlocked");
+            document.getElementById("premium-badge").textContent = "₩1,900";
+
+            const t = state.traits;
+            const axes = [
+                { l: "체계순응", r: "자율탐구", v: t.autonomy },
+                { l: "워라밸중시", r: "성과몰입", v: t.ambition },
+                { l: "실용속도", r: "완벽주의", v: t.perfection },
+                { l: "독립마이웨이", r: "협업소통", v: t.collab }
+            ];
+            document.getElementById("premium-axes-list").innerHTML = axes.map(ax => {
+                const pct = Math.max(15, Math.min(85, 50 + ax.v * 5));
+                return `
+                    <div>
+                        <div class="flex justify-between text-[11px] font-bold text-slate-600 mb-1">
+                            <span>${ax.l}</span>
+                            <span class="font-mono-num text-indigo-600">${pct >= 50 ? ax.r : ax.l} (${pct >= 50 ? pct : 100 - pct}%)</span>
+                            <span>${ax.r}</span>
+                        </div>
+                        <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
+                            <div class="h-full bg-indigo-600" style="width: ${pct}%"></div>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+
+            document.getElementById("premium-behavior-note").textContent = persona.note;
+            document.getElementById("premium-lab-tags").innerHTML = persona.tags.map(tg =>
+                `<span class="px-2 py-0.5 bg-teal-50 text-teal-700 border border-teal-200 rounded text-[11px] font-bold">${tg}</span>`
+            ).join("");
+            document.getElementById("premium-lab-desc").textContent = persona.labDesc;
+            document.getElementById("premium-burnout-desc").textContent = persona.burnout;
+        }
+
+        // 8. 이벤트 리스너 바인딩
+        window.addEventListener("DOMContentLoaded", () => {
+            lucide.createIcons();
+
+            let selectedPreset = "coder";
+            document.querySelectorAll(".preset-card").forEach(card => {
+                card.addEventListener("click", () => {
+                    document.querySelectorAll(".preset-card").forEach(c => {
+                        c.classList.remove("active", "border-2", "border-indigo-600", "bg-indigo-50/50");
+                        c.classList.add("border", "border-slate-200", "bg-white");
+                    });
+                    card.classList.remove("border", "border-slate-200", "bg-white");
+                    card.classList.add("active", "border-2", "border-indigo-600", "bg-indigo-50/50");
+                    selectedPreset = card.dataset.preset;
+                });
+            });
+
+            document.getElementById("btn-start").addEventListener("click", () => {
+                const name = document.getElementById("input-name").value.trim();
+                createInitialState(name, selectedPreset);
+
+                document.getElementById("screen-start").classList.add("hidden");
+                document.getElementById("screen-game").classList.remove("hidden");
+                renderDashboard();
+            });
+
+            document.getElementById("btn-copy-result").addEventListener("click", () => {
+                const ending = getEndingData();
+                const persona = getPersonaData();
+                const text = [
+                    `[LAB SIMULATOR // 16주 학부연구생 생존 계측 결과]`,
+                    `연구원: ${state.name} (${state.turns}턴 기록)`,
+                    `엔딩: ${ending.title}`,
+                    `연구자 DNA: ${persona.icon} ${persona.title}`,
+                    `계측 요약: 연구 ${state.stats.res}% | 학점 ${state.stats.gpa.toFixed(2)} | 야근 ${state.records.overtime}회 | 카페인 ${state.records.coffee}잔`
+                ].join("\n");
+
+                const ta = document.createElement("textarea");
+                ta.value = text;
+                ta.style.position = "fixed";
+                ta.style.left = "-9999px";
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand("copy");
+                document.body.removeChild(ta);
+                showToast("결과 요약이 클립보드에 복사되었습니다.");
+            });
+
+            document.getElementById("btn-unlock-report").addEventListener("click", () => {
+                document.getElementById("premium-lock-layer").classList.add("hidden");
+                const pBody = document.getElementById("premium-body");
+                pBody.classList.remove("report-locked");
+                pBody.classList.add("report-unlocked");
+                document.getElementById("premium-badge").textContent = "UNLOCKED ✓";
+                showToast("심층 성향 리포트 잠금이 해제되었습니다.");
+            });
+
+            document.getElementById("btn-restart").addEventListener("click", () => {
+                document.getElementById("screen-result").classList.add("hidden");
+                document.getElementById("screen-start").classList.remove("hidden");
+            });
+
+            document.getElementById("btn-export-og").addEventListener("click", exportOgThumbnail);
+        });
+
+        // 9. 배포용 1200x630 Open Graph 썸네일 PNG 생성 및 다운로드
+        function exportOgThumbnail() {
+            const canvas = document.createElement("canvas");
+            canvas.width = 1200;
+            canvas.height = 630;
+            const ctx = canvas.getContext("2d");
+
+            // 도식화 그리드 배경
+            ctx.fillStyle = "#F8FAFC";
+            ctx.fillRect(0, 0, 1200, 630);
+
+            ctx.strokeStyle = "#E2E8F0";
+            ctx.lineWidth = 1;
+            for (let x = 0; x <= 1200; x += 40) {
+                ctx.beginPath();
+                ctx.moveTo(x, 0);
+                ctx.lineTo(x, 630);
+                ctx.stroke();
+            }
+            for (let y = 0; y <= 630; y += 40) {
+                ctx.beginPath();
+                ctx.moveTo(0, y);
+                ctx.lineTo(1200, y);
+                ctx.stroke();
+            }
+
+            // 메인 화이트 카드 프레임
+            ctx.fillStyle = "#FFFFFF";
+            ctx.strokeStyle = "#CBD5E1";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.roundRect(48, 48, 1104, 534, 24);
+            ctx.fill();
+            ctx.stroke();
+
+            // 상단 배지
+            ctx.fillStyle = "#EEF2FF";
+            ctx.beginPath();
+            ctx.roundRect(92, 92, 340, 38, 10);
+            ctx.fill();
+            ctx.font = "bold 17px 'JetBrains Mono', monospace";
+            ctx.fillStyle = "#4F46E5";
+            ctx.fillText("16-WEEK LAB TELEMETRY RPG", 112, 117);
+
+            // 메인 타이틀
+            ctx.font = "800 54px Pretendard, -apple-system, sans-serif";
+            ctx.fillStyle = "#0F172A";
+            ctx.fillText("학부연구생 생존 시뮬레이터", 92, 202);
+
+            ctx.font = "700 32px Pretendard, -apple-system, sans-serif";
+            ctx.fillStyle = "#4F46E5";
+            ctx.fillText(": 16주의 랩실 일기", 92, 252);
+
+            // 서브 설명글
+            ctx.font = "500 23px Pretendard, -apple-system, sans-serif";
+            ctx.fillStyle = "#475569";
+            ctx.fillText("체력·멘탈·교수님 신뢰도를 관리하고", 92, 322);
+            ctx.fillText("나의 연구자 DNA를 분석하세요", 92, 358);
+
+            // 하단 미니 스탯 바 3종
+            const miniStats = [
+                { label: "❤️ 체력 (HP)", val: "82%", color: "#F43F5E", pct: 0.82 },
+                { label: "🧠 멘탈 (SAN)", val: "74%", color: "#F59E0B", pct: 0.74 },
+                { label: "👨‍🏫 교수신뢰", val: "90%", color: "#4F46E5", pct: 0.90 }
+            ];
+            miniStats.forEach((st, idx) => {
+                const y = 415 + idx * 44;
+                ctx.font = "bold 18px Pretendard, sans-serif";
+                ctx.fillStyle = "#334155";
+                ctx.fillText(st.label, 92, y + 16);
+
+                ctx.fillStyle = "#F1F5F9";
+                ctx.beginPath();
+                ctx.roundRect(235, y, 310, 20, 10);
+                ctx.fill();
+
+                ctx.fillStyle = st.color;
+                ctx.beginPath();
+                ctx.roundRect(235, y, 310 * st.pct, 20, 10);
+                ctx.fill();
+
+                ctx.font = "bold 17px 'JetBrains Mono', monospace";
+                ctx.fillStyle = "#0F172A";
+                ctx.fillText(st.val, 560, y + 16);
+            });
+
+            // 우측 도식화 레이더 프리뷰 패널
+            ctx.fillStyle = "#F8FAFC";
+            ctx.strokeStyle = "#E2E8F0";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.roundRect(680, 96, 420, 438, 20);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.font = "bold 15px 'JetBrains Mono', monospace";
+            ctx.fillStyle = "#64748B";
+            ctx.fillText("RESEARCHER DNA // RADAR", 715, 136);
+
+            const cx = 890;
+            const cy = 310;
+            const r = 115;
+            const step = (Math.PI * 2) / 5;
+            const labels = ["체력", "멘탈", "신뢰", "연구", "학점"];
+            const ratios = [0.78, 0.70, 0.88, 0.92, 0.84];
+
+            ctx.strokeStyle = "#CBD5E1";
+            ctx.lineWidth = 1.5;
+            for (let lv = 1; lv <= 3; lv++) {
+                ctx.beginPath();
+                for (let i = 0; i < 5; i++) {
+                    const ang = i * step - Math.PI / 2;
+                    const x = cx + Math.cos(ang) * (r / 3) * lv;
+                    const y = cy + Math.sin(ang) * (r / 3) * lv;
+                    i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+                }
+                ctx.closePath();
+                ctx.stroke();
+            }
+
+            ctx.font = "bold 16px Pretendard, sans-serif";
+            ctx.fillStyle = "#334155";
+            ctx.textAlign = "center";
+            for (let i = 0; i < 5; i++) {
+                const ang = i * step - Math.PI / 2;
+                ctx.beginPath();
+                ctx.moveTo(cx, cy);
+                ctx.lineTo(cx + Math.cos(ang) * r, cy + Math.sin(ang) * r);
+                ctx.stroke();
+                ctx.fillText(labels[i], cx + Math.cos(ang) * (r + 28), cy + Math.sin(ang) * (r + 24));
+            }
+
+            ctx.beginPath();
+            for (let i = 0; i < 5; i++) {
+                const ang = i * step - Math.PI / 2;
+                const x = cx + Math.cos(ang) * r * ratios[i];
+                const y = cy + Math.sin(ang) * r * ratios[i];
+                i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+            }
+            ctx.closePath();
+            ctx.fillStyle = "rgba(79, 70, 229, 0.24)";
+            ctx.fill();
+            ctx.strokeStyle = "#4F46E5";
+            ctx.lineWidth = 3;
+            ctx.stroke();
+
+            ctx.font = "bold 15px 'JetBrains Mono', monospace";
+            ctx.fillStyle = "#0D9488";
+            ctx.fillText("48 TURNS · MULTI-ENDING · BEHAVIOR REPORT", 890, 498);
+            ctx.textAlign = "left";
+
+            // PNG 다운로드 트리거
+            const link = document.createElement("a");
+            link.download = "og-thumbnail.png";
+            link.href = canvas.toDataURL("image/png");
+            link.click();
+            showToast("1200×630 OG 썸네일(og-thumbnail.png)이 저장되었습니다.");
+        }
+    </script>
 </body>
 </html>
