@@ -10,7 +10,7 @@
 
 1. 이 저장소의 **Settings → Pages**로 가요.
 2. Source를 **Deploy from a branch**, 브랜치를 `main`, 폴더를 `/ (root)`로 두고 저장해요.
-3. 1~2분 뒤 `https://<GitHub아이디>.github.io/lab-type-test/` 주소로 열려요.
+3. 1~2분 뒤 `https://posot-it.github.io/UGRA/` 주소로 열려요.
 
 지인들에게만 공유하고 싶다면 이 주소를 따로 보내면 돼요. 무료 GitHub 계정에서 Pages를 쓰려면 저장소가 Public이어야 해요. Private로 두고 싶으면 [Vercel](https://vercel.com)에 저장소를 연결해서 배포하는 방법도 있어요.
 
