@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>학부연구생 성향 테스트</title>
-<meta name="description" content="AI 선배와 연구실 상황 7가지를 대화로 풀어 보며 나의 학부연구생 유형과 잘 맞는 연구실 분위기를 알아보는 재미용 테스트">
+<meta name="description" content="연구실 상황 7가지에 답하며 나의 학부연구생 유형과 잘 맞는 연구실 분위기를 알아보는 재미용 테스트">
 <meta property="og:title" content="나는 어떤 학부연구생일까?">
-<meta property="og:description" content="AI 선배와 3분 대화로 알아보는 학부연구생 성향 테스트">
+<meta property="og:description" content="3분 만에 알아보는 학부연구생 성향 테스트">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap" rel="stylesheet">
@@ -43,10 +43,10 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--pink);outline-o
   <div class="wrap">
     <div>
       <h1>나는 어떤<br><mark>학부연구생</mark>일까?</h1>
-      <p class="lead">AI 선배가 연구실에서 생길 법한 상황 7가지를 물어봐요. 편하게 고르거나 내 말로 답하면, 나의 연구생 유형과 잘 맞는 연구실 분위기를 알려드려요.</p>
+      <p class="lead">하선배가 연구실에서 생길 법한 상황 7가지를 물어봐요. 편하게 고르면 나의 연구생 유형과 잘 맞는 연구실 분위기를 알려드려요.</p>
       <button class="go" id="start">선배랑 대화 시작하기</button>
       <div class="meta"><span>상황 질문 7개</span><span>약 3분</span><span>6가지 유형</span></div>
-      <p class="fine">재미로 보는 테스트예요. 전문 심리검사가 아니고, 대화 내용은 따로 저장하지 않아요.</p>
+      <p class="fine">재미로 보는 테스트예요. 전문 심리검사가 아니고, 답변은 어디에도 저장되지 않아요.</p>
     </div>
     <svg viewBox="0 0 480 380" role="img" aria-label="밤의 실험실 책상: 그래프가 뜬 모니터, 플라스크, 커피, 논문 더미, 창밖의 달">
       <rect x="250" y="22" width="200" height="150" rx="10" fill="#14207a"/>
@@ -97,24 +97,18 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--pink);outline-o
 #chips{display:flex;flex-wrap:wrap;gap:8px;padding:0 18px 12px}
 #chips button{border:1.5px solid var(--blue);background:var(--paper);color:var(--ink);border-radius:12px;padding:9px 13px;min-height:44px;text-align:left;font-size:15px}
 #chips button:hover{background:light-dark(#eef1ff,#232859)}
-form{display:flex;gap:8px;padding:12px 18px 16px;border-top:1px solid var(--line)}
-form input{flex:1;font:inherit;font-size:16px;padding:11px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);min-height:46px}
-form button{border:0;background:var(--pink);color:#fff;border-radius:12px;padding:0 18px;font-weight:700;min-height:46px}
 button:disabled{opacity:.45;cursor:default}
-#note{font-size:13px;color:var(--mute);padding:0 18px 10px;margin:0}
 </style>
 <section id="chat" hidden>
   <div class="wrap">
     <div class="box">
       <div class="top">
         <div class="av">하</div>
-        <div class="who"><b>AI 하선배</b><small>가상의 박사과정 선배</small></div>
+        <div class="who"><b>하선배</b><small>가상의 박사과정 선배</small></div>
         <div class="prog"><span id="pn">0 / 7</span><div class="bar"><i id="pb"></i></div></div>
       </div>
       <div id="log" aria-live="polite"></div>
       <div id="chips"></div>
-      <p id="note" hidden></p>
-      <form id="f"><input id="t" placeholder="내 말로 답해도 돼요" autocomplete="off" aria-label="직접 답하기"><button id="send">보내기</button></form>
     </div>
   </div>
 </section>
@@ -145,6 +139,9 @@ button:disabled{opacity:.45;cursor:default}
 .mate svg{width:58px;height:auto;flex:none}
 .acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
 .ghost{background:var(--paper);border:1.5px solid var(--blue);color:var(--ink);border-radius:14px;padding:13px 22px;font-weight:700;min-height:52px}
+.soon{margin-top:26px;border:2px dashed var(--blue);border-radius:18px;padding:20px 22px;background:var(--paper)}
+.soon h3{font-size:24px;margin-bottom:4px}.soon .pr{color:var(--pink);font-weight:700}
+.soon ul{margin:12px 0 0;padding-left:1.2em}.soon li{margin:6px 0}.soon small{display:block;color:var(--mute);margin-top:12px;font-size:13px}
 .foot{font-size:13px;color:var(--mute);margin-top:18px}
 @media(max-width:640px){.grid{grid-template-columns:1fr}.hero .wrap{grid-template-columns:1fr}.dist div{grid-template-columns:7.5em minmax(0,1fr) 2.6em}}
 </style>
@@ -174,10 +171,17 @@ const Q=[
 {s:"기말고사 주간인데 교수님이 데이터 정리를 부탁하셨어요. 어떻게 할래요?",o:[["시험공부랑 병행할 시간표부터 짠다","crafter"],["일단 다 받고 밤새서 둘 다 해낸다","owl"],["시험 끝나고 해도 될지 솔직하게 여쭤본다","presenter"],["동기랑 나눠서 같이 처리한다","mood"]]},
 {s:"마지막 질문! 1년 뒤의 나는 어떤 모습이면 좋겠어요?",o:[["학회 포스터 앞에서 내 연구를 설명하고 있다","presenter"],["내 이름이 들어간 논문 초안을 쓰고 있다","collector"],["내가 제안한 새 프로젝트를 이끌고 있다","rocket"],["랩 사람들과 끈끈한 팀이 되어 있다","mood"],["장비와 분석 툴을 다 꿰고 있다","crafter"]]}
 ];
+const RE={
+owl:["역시 한번 붙잡으면 끝을 보는 스타일이네요.","그 집중력, 랩에서 진짜 귀한 거예요.","밤샘은 적당히… 그래도 그 열정 멋져요."],
+collector:["근거부터 챙기는 거, 나중에 진짜 빛나요.","참고문헌 폴더가 벌써 두둑할 것 같은데요?","찾아보고 움직이는 거 아주 연구자다워요."],
+presenter:["정리 잘하는 사람, 랩미팅의 구원자죠.","전달력 있는 사람이 결국 기회도 많이 잡더라고요.","교수님이 좋아하실 답이네요, 하하."],
+crafter:["꼼꼼한 사람 덕분에 랩이 돌아가요, 진짜로.","기록 잘하는 습관은 평생 갑니다.","그 신중함, 재현성의 수호자 느낌이에요."],
+rocket:["오, 벌써 머릿속에 아이디어가 굴러가는 게 보여요.","그런 발상이 돌파구를 만들어요.","새로운 거 좋아하는 에너지, 아주 좋아요."],
+mood:["같이 하면 덜 힘들죠. 완전 공감해요.","이런 사람이 있어야 랩이 따뜻해져요.","단톡방 담당은 정해졌네요, 하하."]};
 const CAN=["오, 그거 완전 공감돼요.","그 마음 알 것 같아요. 저도 신입 때 비슷했어요.","좋네요, 답에서 스타일이 보이기 시작해요.","하하, 현실적이네요.","오 그 방법도 꽤 괜찮죠."];
 const $=id=>document.getElementById(id);
-const log=$("log"),chips=$("chips"),f=$("f"),t=$("t"),send=$("send"),note=$("note");
-let ai=true,i=0,A=[],S={},busy=false;
+const log=$("log"),chips=$("chips");
+let i=0,A=[],S={},busy=false;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const icon=(k,c)=>{const p={
@@ -190,29 +194,17 @@ mood:'<path d="M16 24 h44 a6 6 0 0 1 6 6 v20 a6 6 0 0 1 -6 6 h-28 l-10 9 v-9 h-6
 return '<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="50" fill="'+c+'"/>'+p+'</svg>'};
 
 function msg(cls,text,head){const d=document.createElement("div");d.className="m "+cls;if(head){const b=document.createElement("b");b.textContent=head;d.append(b)}const s=document.createElement("span");s.textContent=text;d.append(s);log.append(d);log.scrollTop=log.scrollHeight;return s}
-function lock(on){busy=on;t.disabled=on||!ai;send.disabled=on||!ai;chips.querySelectorAll("button").forEach(b=>b.disabled=on)}
+function lock(on){busy=on;chips.querySelectorAll("button").forEach(b=>b.disabled=on)}
 function prog(n){$("pn").textContent=n+" / "+Q.length;$("pb").style.width=(n/Q.length*100)+"%"}
-function setMode(){if(ai){f.hidden=false;note.hidden=true}else{f.hidden=true;note.hidden=false;note.textContent="지금은 AI 선배가 바빠서 선택지로만 답할 수 있어요. 결과는 똑같이 볼 수 있어요."}}
-
-async function api(body,ms){const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),ms||15000);
-try{const r=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body),signal:ctl.signal});
-if(r.status===429||r.status===503){ai=false;setMode()}if(!r.ok)throw new Error("http "+r.status);return await r.json()}finally{clearTimeout(to)}}
-
 function ask(){prog(i);const q=Q[i];msg("s q",q.s,"상황 "+(i+1));chips.innerHTML=q.o.map((o,j)=>'<button type="button" data-j="'+j+'">'+esc(o[0])+'</button>').join("");lock(false);}
 
-async function answer(text,key){if(busy)return;lock(true);chips.innerHTML="";msg("u",text);A.push({q:Q[i].s,a:text});if(key)S[key]=(S[key]||0)+1;await react(Q[i].s,text);i++;if(i<Q.length){await wait(350);ask()}else finish()}
+async function answer(text,key){if(busy)return;lock(true);chips.innerHTML="";msg("u",text);A.push({q:Q[i].s,a:text});if(key)S[key]=(S[key]||0)+1;await react(key);i++;if(i<Q.length){await wait(350);ask()}else finish()}
 
-async function react(q,a){const out=msg("s wait","…");let txt=CAN[Math.floor(Math.random()*CAN.length)];
-if(ai){try{const r=await api({kind:"react",q,a});if(r&&typeof r.text==="string"&&r.text.trim())txt=r.text.trim()}catch(e){}}
-else await wait(650);
-out.textContent=txt;out.parentNode.classList.remove("wait");log.scrollTop=log.scrollHeight}
+async function react(k){const out=msg("s wait","…");await wait(650);const r=RE[k]||CAN;out.textContent=r[Math.floor(Math.random()*r.length)];out.parentNode.classList.remove("wait");log.scrollTop=log.scrollHeight}
 
 function local(){let tot=K.reduce((s,k)=>s+(S[k]||0),0);const sc={};K.forEach(k=>sc[k]=tot?Math.round((S[k]||0)/tot*100):0);let top=K.reduce((a,b)=>(S[b]||0)>(S[a]||0)?b:a,"presenter");return{type:top,scores:sc,highlights:null,lab_tip:null}}
 
 async function finish(){prog(Q.length);msg("s","좋아요, 답변 다 모았어요! 결과 정리하는 중이에요…");let R=local();
-if(ai){try{const v=await api({kind:"result",answers:A},25000);
-if(v&&T[v.type]){const sc={};let tot=0;K.forEach(k=>{const n=Math.max(0,Number(v.scores&&v.scores[k])||0);sc[k]=n;tot+=n});if(tot>0)K.forEach(k=>sc[k]=Math.round(sc[k]/tot*100));else{sc[v.type]=100}
-R={type:v.type,scores:sc,highlights:Array.isArray(v.highlights)?v.highlights.filter(x=>typeof x==="string").slice(0,3):null,lab_tip:typeof v.lab_tip==="string"?v.lab_tip:null}}}catch(e){}}
 if(!K.some(k=>R.scores[k]))R.scores[R.type]=100;
 await wait(500);show(R)}
 
@@ -225,20 +217,20 @@ const hl=(R.highlights&&R.highlights.length?R.highlights:x.hl).map(h=>'<li>'+esc
 const dist=K.slice().sort((a,b)=>R.scores[b]-R.scores[a]).map(q=>'<div><span>'+T[q].n+'</span><s style="width:'+Math.max(R.scores[q],2)+'%;background:'+T[q].c+'"></s><em>'+R.scores[q]+'%</em></div>').join("");
 const sc=SC.map((l,n)=>'<div><div class="lb"><span>'+l[0]+'</span><span>'+l[1]+'</span></div><div class="tr"><i style="left:'+x.s[n]+'%;background:'+x.c+'"></i></div></div>').join("");
 $("rb").innerHTML='<div class="grid">'+
-'<div class="card w"><h3>어떤 연구생이냐면</h3><p style="margin:0 0 12px">'+x.d+'</p><b>대화에서 보인 모습</b><ul>'+hl+'</ul></div>'+
+'<div class="card w"><h3>어떤 연구생이냐면</h3><p style="margin:0 0 12px">'+x.d+'</p><b>답변에서 보인 모습</b><ul>'+hl+'</ul></div>'+
 '<div class="card"><h3>이런 게 강점이에요</h3><ul>'+x.st.map(s=>'<li>'+s+'</li>').join("")+'</ul></div>'+
 '<div class="card"><h3>이럴 땐 지칠 수 있어요</h3><ul>'+x.tr.map(s=>'<li>'+s+'</li>').join("")+'</ul></div>'+
 '<div class="card w"><h3>나랑 잘 맞는 연구실 분위기</h3><p style="margin:0">'+x.lab+'</p>'+(R.lab_tip?'<div class="tip">'+esc(R.lab_tip)+'</div>':'')+'<div class="sc">'+sc+'</div></div>'+
 '<div class="card"><h3>내 성향 분포</h3><div class="dist">'+dist+'</div></div>'+
 '<div class="card"><h3>찰떡 랩메이트</h3><div class="mate">'+icon(x.m,mt.c)+'<div><b>'+mt.n+'</b><br><span style="color:var(--mute);font-size:15px">'+mt.tag+'. 서로 부족한 부분을 채워주는 조합이에요.</span></div></div></div>'+
 '</div><div class="acts"><button class="go" id="copy">결과 복사해서 공유하기</button><button class="ghost" id="again">다시 해보기</button></div>'+
+'<div class="soon"><h3>더 자세한 리포트를 준비하고 있어요</h3><span class="pr">1,990원 · 출시 예정</span><ul><li>대학원 생활 적합도 체크</li><li>내 유형에 맞는 연구실 찾는 법</li><li>교수님께 보내는 컨택 메일 팁</li><li>내 유형의 번아웃 위험 포인트</li><li>나랑 맞는 연구실 추천: 내 경험을 적으면 어울리는 연구 주제와, 일도 기회도 많은 신생·소규모 랩과 역할이 나뉘어 여유는 있지만 기회는 적을 수 있는 유명·대규모 랩 중 어디가 더 맞을지 알려드려요</li></ul><small>지금은 결제할 수 없어요. 출시되면 이 페이지에서 알려드릴게요.</small></div>'+
 '<p class="foot">재미로 보는 테스트예요. 실제 연구실을 고를 땐 랩 홈페이지, 선배 이야기, 직접 방문으로 분위기를 꼭 확인해 보세요.</p>';
 lastText="나는 '"+x.n+"' 학부연구생!\n"+x.tag+"\n잘 맞는 연구실: "+x.lab.split(". ")[0]+".\n찰떡 랩메이트: "+mt.n+"\n- 학부연구생 성향 테스트";
 window.scrollTo({top:0,behavior:"smooth"})}
 
-$("start").addEventListener("click",async e=>{const b=e.currentTarget;b.disabled=true;b.textContent="선배 부르는 중…";ai=true;$("intro").hidden=true;$("chat").hidden=false;setMode();msg("s","안녕하세요! 저는 이 랩 박사과정 하선배예요. 연구실에서 생길 법한 상황 7개를 물어볼게요. 정답은 없으니까 편하게 답해 주세요.");await wait(500);ask()});
+$("start").addEventListener("click",async e=>{const b=e.currentTarget;b.disabled=true;b.textContent="선배 부르는 중…";$("intro").hidden=true;$("chat").hidden=false;msg("s","안녕하세요! 저는 이 랩 박사과정 하선배예요. 연구실에서 생길 법한 상황 7개를 물어볼게요. 정답은 없으니까 제일 나다운 걸 골라 주세요.");await wait(500);ask()});
 chips.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const o=Q[i].o[+b.dataset.j];answer(o[0],o[1])});
-f.addEventListener("submit",e=>{e.preventDefault();const v=t.value.trim();if(!v||busy)return;t.value="";answer(v.slice(0,300),null)});
 document.addEventListener("click",async e=>{
 if(e.target.id==="copy"){const b=e.target;try{await navigator.clipboard.writeText(lastText);b.textContent="복사했어요!"}catch(_){b.textContent="복사가 안 돼요. 화면을 캡처해 주세요"}setTimeout(()=>b.textContent="결과 복사해서 공유하기",2200)}
 if(e.target.id==="again"){i=0;A=[];S={};log.innerHTML="";$("result").hidden=true;$("chat").hidden=false;msg("s","다시 해볼까요? 이번엔 다른 답도 골라 보세요.");ask()}});
