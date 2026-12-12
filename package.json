@@ -1,0 +1,10 @@
+{
+  "name": "lab-type-test",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "AI 선배와 대화하며 알아보는 학부연구생 성향 테스트",
+  "engines": {
+    "node": ">=20"
+  }
+}
