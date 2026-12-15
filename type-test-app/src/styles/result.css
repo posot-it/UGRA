@@ -1,0 +1,218 @@
+/* 결과 화면 */
+#result {
+  padding-bottom: 56px;
+}
+
+.hero {
+  color: #fff;
+  padding: 40px 0 36px;
+}
+
+.hero .wrap {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 24px;
+  align-items: center;
+}
+
+.hero svg {
+  width: clamp(96px, 16vw, 150px);
+  height: auto;
+}
+
+.hero small {
+  font-size: 15px;
+  opacity: 0.9;
+}
+
+.hero h2 {
+  font-size: clamp(36px, 6vw, 54px);
+  margin: 6px 0 10px;
+}
+
+.hero p {
+  margin: 0;
+  font-size: 17px;
+  max-width: 34em;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 22px;
+}
+
+.card {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 20px 22px;
+}
+
+.card.w {
+  grid-column: 1 / -1;
+}
+
+.card h3 {
+  font-size: 24px;
+  margin-bottom: 12px;
+}
+
+.card ul {
+  margin: 0;
+  padding-left: 1.2em;
+}
+
+.card li {
+  margin: 4px 0;
+}
+
+.card-desc {
+  margin: 0 0 12px;
+}
+
+/* 연구실 분위기 막대 4줄 */
+.sc {
+  display: grid;
+  gap: 14px;
+  margin-top: 16px;
+}
+
+.sc .lb {
+  display: flex;
+  justify-content: space-between;
+  font-size: 14px;
+  color: var(--mute);
+}
+
+.sc .tr {
+  position: relative;
+  height: 10px;
+  border-radius: 9px;
+  background: var(--line);
+  margin-top: 6px;
+}
+
+.sc .tr i {
+  position: absolute;
+  top: 50%;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  border: 3px solid var(--paper);
+}
+
+/* 성향 분포 막대그래프 */
+.dist {
+  display: grid;
+  gap: 9px;
+}
+
+.dist div {
+  display: grid;
+  grid-template-columns: 9.5em minmax(0, 1fr) 3em;
+  gap: 10px;
+  align-items: center;
+  font-size: 14px;
+}
+
+.dist s {
+  display: block;
+  height: 12px;
+  border-radius: 9px;
+  text-decoration: none;
+}
+
+.dist em {
+  font-style: normal;
+  text-align: right;
+  color: var(--mute);
+}
+
+.mate {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+}
+
+.mate svg {
+  width: 58px;
+  height: auto;
+  flex: none;
+}
+
+.mate-desc {
+  color: var(--mute);
+  font-size: 15px;
+}
+
+.acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 22px;
+}
+
+.ghost {
+  background: var(--paper);
+  border: 1.5px solid var(--blue);
+  color: var(--ink);
+  border-radius: 14px;
+  padding: 13px 22px;
+  font-weight: 700;
+  min-height: 52px;
+}
+
+.soon {
+  margin-top: 26px;
+  border: 2px dashed var(--blue);
+  border-radius: 18px;
+  padding: 20px 22px;
+  background: var(--paper);
+}
+
+.soon h3 {
+  font-size: 24px;
+  margin-bottom: 4px;
+}
+
+.soon .pr {
+  color: var(--pink);
+  font-weight: 700;
+}
+
+.soon ul {
+  margin: 12px 0 0;
+  padding-left: 1.2em;
+}
+
+.soon li {
+  margin: 6px 0;
+}
+
+.soon small {
+  display: block;
+  color: var(--mute);
+  margin-top: 12px;
+  font-size: 13px;
+}
+
+.foot {
+  font-size: 13px;
+  color: var(--mute);
+  margin-top: 18px;
+}
+
+@media (max-width: 640px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+  .hero .wrap {
+    grid-template-columns: 1fr;
+  }
+  .dist div {
+    grid-template-columns: 7.5em minmax(0, 1fr) 2.6em;
+  }
+}

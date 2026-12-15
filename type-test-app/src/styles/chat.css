@@ -1,0 +1,147 @@
+/* 대화 화면: 메신저처럼 보이는 상자 */
+#chat {
+  padding: 28px 0 48px;
+}
+
+.box {
+  max-width: 680px;
+  margin: 0 auto;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  min-height: 70vh;
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--line);
+}
+
+.av {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: var(--blue);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  font-family: 'Do Hyeon';
+  font-size: 18px;
+  flex: none;
+}
+
+.who b {
+  display: block;
+  font-size: 16px;
+}
+
+.who small {
+  color: var(--mute);
+  font-size: 13px;
+}
+
+.prog {
+  margin-left: auto;
+  font-size: 14px;
+  color: var(--mute);
+  text-align: right;
+}
+
+.bar {
+  height: 6px;
+  background: var(--line);
+  border-radius: 9px;
+  width: 110px;
+  margin-top: 4px;
+  overflow: hidden;
+}
+
+.bar i {
+  display: block;
+  height: 100%;
+  background: var(--pink);
+  transition: width 0.4s;
+}
+
+.log {
+  flex: 1;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow-y: auto;
+  max-height: 62vh;
+}
+
+/* 말풍선: s = 선배, u = 나, q = 질문, wait = 입력 중 */
+.m {
+  max-width: 85%;
+  padding: 11px 15px;
+  border-radius: 16px;
+  white-space: pre-wrap;
+  animation: pop 0.25s ease-out;
+}
+
+.m.s {
+  background: light-dark(#eef1ff, #232859);
+  border-bottom-left-radius: 4px;
+  align-self: flex-start;
+}
+
+.m.q {
+  border: 2px solid var(--blue);
+  background: var(--paper);
+}
+
+.m.q b {
+  color: var(--blue);
+  display: block;
+  font-size: 14px;
+  margin-bottom: 2px;
+}
+
+.m.u {
+  background: var(--blue);
+  color: #fff;
+  border-bottom-right-radius: 4px;
+  align-self: flex-end;
+}
+
+.m.wait {
+  color: var(--mute);
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0 18px 12px;
+}
+
+.chips button {
+  border: 1.5px solid var(--blue);
+  background: var(--paper);
+  color: var(--ink);
+  border-radius: 12px;
+  padding: 9px 13px;
+  min-height: 44px;
+  text-align: left;
+  font-size: 15px;
+}
+
+.chips button:hover {
+  background: light-dark(#eef1ff, #232859);
+}

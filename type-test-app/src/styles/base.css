@@ -1,0 +1,84 @@
+/* 사이트 전체에 쓰는 색과 기본 글꼴 */
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#f4f6ff, #0d0f2b);
+  --paper: light-dark(#fff, #171a42);
+  --ink: light-dark(#14163a, #eef0ff);
+  --mute: light-dark(#555a85, #aab0dc);
+  --line: light-dark(#dfe3fb, #2a2f66);
+  --blue: light-dark(#2f4bff, #6f84ff);
+  --band: #2a44f0;
+  --pink: #ff4f9a;
+  --grid: rgba(255, 255, 255, 0.13);
+}
+
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 16px/1.6 'IBM Plex Sans KR', system-ui, sans-serif;
+  overflow-x: clip;
+  word-break: keep-all;
+}
+
+h1,
+h2,
+h3 {
+  font-family: 'Do Hyeon', 'IBM Plex Sans KR', sans-serif;
+  font-weight: 400;
+  line-height: 1.1;
+  margin: 0;
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+button:focus-visible {
+  outline: 3px solid var(--pink);
+  outline-offset: 2px;
+}
+
+.wrap {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0 18px;
+}
+
+/* 분홍 큰 버튼 (첫 화면, 결과 화면에서 같이 씀) */
+.go {
+  background: var(--pink);
+  color: #fff;
+  border: 0;
+  border-radius: 14px;
+  padding: 15px 30px;
+  font-size: 18px;
+  font-weight: 700;
+  min-height: 52px;
+  box-shadow: 0 6px 0 #c42f72;
+}
+
+.go:active {
+  transform: translateY(3px);
+  box-shadow: 0 3px 0 #c42f72;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
