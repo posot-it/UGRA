@@ -5,8 +5,7 @@ import '../styles/chat.css'
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 
-const GREETING =
-  '안녕하세요! 저는 이 랩 박사과정 하선배예요. 연구실에서 생길 법한 상황 7개를 물어볼게요. 정답은 없으니까 제일 나다운 걸 골라 주세요.'
+const GREETING = `안녕하세요! 저는 이 랩 박사과정 하선배예요. 연구실에서 생길 법한 상황 ${QUESTIONS.length}개를 물어볼게요. 정답은 없으니까 제일 나다운 걸 골라 주세요.`
 const RETRY_GREETING = '다시 해볼까요? 이번엔 다른 답도 골라 보세요.'
 
 // 메시지 하나 = { from: 'senpai' | 'me', text, label?, waiting? }
